@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<view:BasePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:CognitiveLoadMeasurer.Presentation.ViewModels"
+             xmlns:view="clr-namespace:CognitiveLoadMeasurer.Presentation.Views"
+             xmlns:dtos="clr-namespace:CognitiveLoadMeasurer.UseCases.Models.Dtos;assembly=CognitiveLoadMeasurer.UseCases"
+             x:Class="CognitiveLoadMeasurer.Presentation.Views.AllResearchersPage"
+             Title="All Researchers">
+    <Grid HorizontalOptions="Center">
+        <Grid.WidthRequest>
+            <MultiBinding Converter="{StaticResource PercentageWidthConverter}">
+                <Binding Path="WindowWidth" />
+                <Binding Path="AppWidthPercentage" />
+            </MultiBinding>
+        </Grid.WidthRequest>
+        <StackLayout>
+            <Border Style="{StaticResource ItemBorderStyle}">
+                <Grid ColumnDefinitions="*,*,*" RowDefinitions="*,*,*">
+                    <Label Text="{Binding Message}" FontSize="Large" TextColor="Red" IsVisible="{Binding IsVisible}" Grid.Column="0" Grid.Row="0"/>
+                    <Label Text="Firstname" Grid.Column="0" Grid.Row="0" />
+                    <Entry Text="{Binding ResearcherDto.FirstName}" Placeholder="FirstName" Grid.Column="0" Grid.Row="1"/>
+                    <Label Text="Last name" Grid.Column="1" Grid.Row="0"/>
+                    <Entry Text="{Binding ResearcherDto.LastName}" Placeholder="LastName" Grid.Row="1" Grid.Column="1"/>
+                    <Button Text="Add a new researcher" Command="{Binding SaveNewResearcherCommand}" IsEnabled="{Binding IsEnabled}" Grid.Column="2" Grid.Row="1"/>
+                </Grid>
+            </Border>
+            <StackLayout>
+                <Label Text="Select a researcher from the list below" IsVisible="{Binding IsVisible}" />
+                <ListView ItemsSource="{Binding Researchers}" x:Name="LVResearchers" ItemTapped="LVResearchers_ItemTapped">
+                    <ListView.ItemTemplate >
+                        <DataTemplate x:DataType="dtos:ResearcherDto">
+                            <ViewCell >
+                                <Border Style="{StaticResource ItemBorderStyle}">
+                                    <Grid ColumnDefinitions="*,*">
+                                        <Label Text="{Binding FirstName}" Margin="10" Grid.Column="0" />
+                                        <Label Text="{Binding LastName}" Margin="10" Grid.Column="1" />
+                                    </Grid>
+                                </Border>
+                            </ViewCell>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+            </StackLayout>
+        </StackLayout>
+    </Grid>
+</view:BasePage>

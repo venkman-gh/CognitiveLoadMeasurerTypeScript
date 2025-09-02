@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<view:BasePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="CognitiveLoadMeasurer.Presentation.Views.TaskConfigurationPage"
+             xmlns:view="clr-namespace:CognitiveLoadMeasurer.Presentation.Views"
+             xmlns:vm="clr-namespace:CognitiveLoadMeasurer.Presentation.ViewModels"
+             xmlns:controls="clr-namespace:CognitiveLoadMeasurer.Presentation.Controls"
+    Title="Task Configuration Page">
+
+    <ScrollView>
+        <Grid HorizontalOptions="Center">
+            <Grid.WidthRequest>
+                <MultiBinding Converter="{StaticResource PercentageWidthConverter}">
+                    <Binding Path="WindowWidth" />
+                    <Binding Path="AppWidthPercentage" />
+                </MultiBinding>
+            </Grid.WidthRequest>
+            <VerticalStackLayout Padding="10">
+
+
+                <Label Text="Create New Task Configuration" FontSize="Medium" HorizontalOptions="Center" />
+                <Grid ColumnDefinitions="*,*,*,*,*" Margin="10">
+                    <Label Text="Task nr" HorizontalOptions="Center" Grid.Column="0" />
+                    <Label Text="Nr of rows" HorizontalOptions="Center" Grid.Column="1"  />
+                    <Label Text="Nr of Columns" HorizontalOptions="Center" Grid.Column="2" />
+                    <Label Text="Enable animation" HorizontalOptions="Center" Grid.Column="3" />
+                    <Label Text="Background color" HorizontalOptions="Center" Grid.Column="4" />
+                </Grid>
+
+                <Grid ColumnDefinitions="*,*,*,*, *">
+                    <Entry Text="{Binding Nr}" IsReadOnly="True" IsEnabled="False" Grid.Column="0" HorizontalOptions="CenterAndExpand" ToolTipProperties.Text="This field is readonly" />
+                    <Entry Placeholder="Rows" Text="{Binding Rows}" IsEnabled="{Binding IsEnabledSave}" Keyboard="Numeric" HorizontalOptions="CenterAndExpand" Grid.Column="1" ToolTipProperties.Text="Warning: Do not exceed 20 rows. This will impact performance severely." />
+                    <Entry Placeholder="Columns" Text="{Binding Columns}" IsEnabled="{Binding IsEnabledSave}" Keyboard="Numeric" HorizontalOptions="CenterAndExpand" Grid.Column="2" ToolTipProperties.Text="Warning: Do not exceed 20 columns. This will impact performance severely." />
+                    <CheckBox IsChecked="{Binding IsAnimationEnabled}" IsEnabled="{Binding IsEnabledSave}" HorizontalOptions="Center" Grid.Column="3" ToolTipProperties.Text="This checkbox enables properties to animate shapes." />
+
+                    <Border Grid.Column="4" Stroke="Black"
+                        StrokeThickness="1" BackgroundColor="{Binding HexBackgroundColor}" 
+                        ToolTipProperties.Text="Click to open and hide the color picker">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="TapGestureRecognizer_Tapped"/>
+                        </Border.GestureRecognizers>
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="10" />
+                        </Border.StrokeShape>
+                        <Label Text="Click me"  />
+                    </Border>
+                </Grid>
+                <Grid ColumnDefinitions="*,*,*">
+                    <controls:ColorPicker x:Name="MyColorPicker"
+                          IsEnabled="{Binding IsEnabledSave}"
+                          IsVisible="False"
+                          PickedColor="{Binding HexBackgroundColor}"
+                          PickedColorChanged="ColorPicker_PickedColorChanged"
+                          HeightRequest="300"
+                          WidthRequest="600"
+                          Grid.ColumnSpan="2"/>
+                    <Entry Text="{Binding HexBackgroundColor}" IsVisible="False"  x:Name="EntryHexColor" Grid.Column="2"/>
+                </Grid>
+                <Grid ColumnDefinitions="*,*,*,*,*,*" RowDefinitions="*,*">
+                    <Label Text="Description" HorizontalOptions="Center" Grid.ColumnSpan="2" />
+                    <Editor Margin="10" Grid.ColumnSpan="2" Grid.Row="1"                        
+                    Text="{Binding Description}"
+                    Placeholder="Enter a description of this task here"
+                    HeightRequest="70"
+                    IsEnabled="{Binding IsEnabledSave}"/>
+                    <Label Text="Pick Munzner Ranking ℹ" HorizontalOptions="Center" Grid.Column="2" ToolTipProperties.Text="The ranking is used to calculate the complexity of the task. Complexity is defined by nr of columns and rows, the position of the solution image Munzner ranking" />
+                    <!--<Picker x:Name="RankingPicker"
+                                            Grid.Column="2"
+                                            Grid.Row="1"
+                                            ItemsSource="{Binding MunznerRankings}"
+                                            SelectedItem="{Binding SelectedMunznerRanking, Mode=TwoWay}"
+                                            HorizontalOptions="Center"
+                                            VerticalOptions="Center"
+                                            WidthRequest="150"
+                                            IsEnabled="{Binding IsEnabledSave}">              
+                                        <Picker.ItemDisplayBinding>
+                                            <Binding Path="DisplayName" />
+                                        </Picker.ItemDisplayBinding>
+                                    </Picker>-->
+
+
+                    <VerticalStackLayout Grid.Column="2" Grid.Row="1"
+                     Spacing="5"
+                     HorizontalOptions="Center"
+                     WidthRequest="200">
+
+                        <CollectionView ItemsSource="{Binding SelectedMunznerRankings}" HorizontalOptions="Center">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate>
+                                    <HorizontalStackLayout Spacing="10" HorizontalOptions="Center">
+                                        <Picker ItemsSource="{Binding Source={RelativeSource AncestorType={x:Type vm:TaskConfigurationViewModel}}, Path=AvailableMunznerRankings}"
+                                    SelectedItem="{Binding Selected, Mode=TwoWay}"
+                                    ItemDisplayBinding="{Binding DisplayName}"
+                                    WidthRequest="150"
+                                    HorizontalOptions="Center" />
+                                                <Button Text="❌"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:TaskConfigurationViewModel}}, Path=RemoveRankingCommand}"
+                                        CommandParameter="{Binding .}"
+                                        BackgroundColor="Transparent"
+                                        TextColor="Red"
+                                        FontSize="16"
+                                        Padding="0"
+                                        WidthRequest="30"
+                                        HeightRequest="30"
+                                        HorizontalOptions="Center"
+                                        VerticalOptions="Center" />         
+                                    </HorizontalStackLayout>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+
+
+
+                        <Button Text="➕ Add Ranking"
+                            Command="{Binding AddRankingCommand}"
+                            HorizontalOptions="Center"
+                            WidthRequest="200"
+                            IsEnabled="{Binding SelectedRankings.Count, Converter={StaticResource MaxCountToBoolConverter}, ConverterParameter=10}" />      
+                    </VerticalStackLayout>
+
+
+
+                    <Label Text="Task Complexity Score ℹ" HorizontalOptions="Center"  Grid.Column="3"  ToolTipProperties.Text="Complexity is defined by nr of columns and rows, the position of the solution image Munzner ranking" />
+                    <Entry IsReadOnly="True" Text="{Binding ComplexityScore, Converter={StaticResource RoundDoubleToConverter},   ConverterParameter=2,  Mode=OneWay}" 
+                               Grid.Column="3" IsEnabled="False" Grid.Row="1" HorizontalOptions="Center" />
+                    <Label Text="Solution Column" HorizontalOptions="Center"  Grid.Column="4" />
+                    <Entry IsReadOnly="True" IsEnabled="False" Text="{Binding SolutionColumn}" 
+                               Grid.Column="4"   Grid.Row="1" HorizontalOptions="Center" />
+                    <Label Text="Solution Row" HorizontalOptions="Center"  Grid.Column="5"/>
+                    <Entry IsReadOnly="True" IsEnabled="False" Text="{Binding SolutionRow}" 
+                               Grid.Column="5"   Grid.Row="1" HorizontalOptions="Center" />
+                </Grid>
+
+
+                <Border Style="{StaticResource ItemBorderStyle}">
+                    <Grid ColumnDefinitions="*,*,*,*">
+                        <Label Text="Add Svg images to this task" Grid.Column="0"/>
+                        <Button Text="Add" Command="{Binding GoToAllShapeImagesCommand }" Grid.Column="1" IsEnabled="{Binding IsEnabledSave}" BackgroundColor="LightBlue"/>
+                        <Label Text="Save this task" Grid.Column="2" ToolTipProperties.Text="First select the solution image, then press save"/>
+                        <Button Text="Save" Command="{Binding SaveTaskConfigurationCommand}" Grid.Column="3" IsEnabled="{Binding IsEnabledSave}" BackgroundColor="LightBlue"/>
+                    </Grid>
+                </Border>
+                <Grid Padding="5" IsVisible="{Binding IsVisibleListView}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Label Text="File Name" Grid.Column="0" 
+                   HorizontalOptions="CenterAndExpand" VerticalOptions="Center"
+                   HorizontalTextAlignment="Center" FontAttributes="Bold" />
+                    <Label Text="Image" Grid.Column="1" 
+                   HorizontalOptions="Center" VerticalOptions="Center"
+                   HorizontalTextAlignment="Center" FontAttributes="Bold" />
+
+
+                </Grid>
+                <ListView ItemsSource="{Binding SelectedTaskConfigurationShapeImageViewModelItems}"
+          SelectedItem="{Binding SelectedSolutionTaskConfigurationShapeImageViewModelItem, Mode=TwoWay}" 
+                      IsVisible="{Binding IsVisibleListView}">
+
+                    <ListView.ItemTemplate>
+                        <DataTemplate>
+                            <ViewCell>
+                                <Border Style="{StaticResource ItemBorderStyle}">
+                                    <StackLayout>
+                                        <Grid Padding="10" HorizontalOptions="FillAndExpand">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Label Text="{Binding TaskConfigurationShapeImageDto.ShapeImageDto.FileName}" Grid.Column="0" HorizontalOptions="CenterAndExpand"/>
+                                            <Image Source="{Binding TaskConfigurationShapeImageDto.ShapeImageDto.Data, Converter={StaticResource SvgBytesToImageSourceConverter}}"
+                                                 WidthRequest="150" 
+                                                 Aspect="AspectFit"
+                                                 HorizontalOptions="Center" VerticalOptions="Center" Grid.Column="1"/>
+                                        </Grid>
+                                        <Grid ColumnDefinitions="*,*,*,*,*,*,*,*"
+                                            IsVisible="{Binding Source={RelativeSource AncestorType={x:Type vm:TaskConfigurationViewModel}}, Path=IsAnimationEnabled}">
+                                            <Label Text="Rotation Speed:" Grid.Column="0" />
+                                            <Slider Minimum="0" Maximum="50" 
+                                                Value="{Binding RotationSpeed, Mode=TwoWay}" 
+                                                Grid.Column="1" IsEnabled="{Binding IsEnabledSave}" />
+                                            <Label Text="{Binding RotationSpeed, StringFormat='{0}°/s'}" Grid.Column="2" />
+                                            <Label Text="Rotate Clockwise:" Grid.Column="3"/>
+                                            <CheckBox  IsChecked="{Binding RotateClockwise, Mode=TwoWay}" Grid.Column="4" IsEnabled="{Binding IsEnabledSave}"/>
+                                            <Label Text="Use Orbit:" Grid.Column="5"/>
+                                            <RadioButton 
+                                                 Content="Rotate"
+                                                 IsChecked="{Binding UseRotation, Mode=TwoWay}" Grid.Column="6" IsEnabled="{Binding IsEnabledSave}" />
+                                            <RadioButton 
+                                                 Content="Orbit"
+                                                 IsChecked="{Binding UseOrbit, Mode=TwoWay}" Grid.Column="7" IsEnabled="{Binding IsEnabledSave}" />
+                                        </Grid>
+                                    </StackLayout>
+                                </Border>
+                            </ViewCell>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+                <BoxView HeightRequest="4"
+         BackgroundColor="Black"
+         HorizontalOptions="FillAndExpand"
+         Margin="0,10" />
+
+                <Border Style="{StaticResource ItemBorderStyle}" IsVisible="{Binding IsVisibleListView}" BackgroundColor="LightGrey">
+                    <Grid ColumnDefinitions="*,*,*" >
+                        <Label Text="The chosen solution of this task:" HorizontalOptions="StartAndExpand" Grid.Column="0" FontAttributes="Bold" ToolTipProperties.Text="Select the image that is the solution of this task"/>
+                        <Label Text="{Binding SelectedSolutionTaskConfigurationShapeImageViewModelItem.TaskConfigurationShapeImageDto.ShapeImageDto.FileName}" HorizontalOptions="StartAndExpand" Grid.Column="1" />
+                        <Image Source="{Binding SelectedSolutionTaskConfigurationShapeImageViewModelItem.TaskConfigurationShapeImageDto.ShapeImageDto.Data, Converter={StaticResource SvgBytesToImageSourceConverter}}"
+                           WidthRequest="200" 
+                           Aspect="AspectFit"
+                           HorizontalOptions="Center" VerticalOptions="Center" Grid.Column="2"/>
+                    </Grid>
+                </Border>
+            </VerticalStackLayout>
+        </Grid>
+    </ScrollView>
+</view:BasePage>

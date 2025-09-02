@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<controls:BaseChartView
+    x:Class="CognitiveLoadMeasurer.Presentation.Controls.HistogramChartView"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:CognitiveLoadMeasurer.Presentation.Controls"
+    xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.Maui;assembly=LiveChartsCore.SkiaSharpView.Maui"
+    x:Name="HistogramView" BackgroundColor="White">
+
+    <VerticalStackLayout Padding="10" Spacing="5">
+        <Label Text="{Binding ChartLabel, Source={x:Reference HistogramView}}"
+               FontAttributes="Bold"
+               HorizontalOptions="Center" />
+
+        <lvc:CartesianChart
+            Series="{Binding Series, Source={x:Reference HistogramView}}"
+            XAxes="{Binding XAxis, Source={x:Reference HistogramView}}"
+            YAxes="{Binding YAxis, Source={x:Reference HistogramView}}"
+            LegendPosition="Bottom"
+            HeightRequest="250"
+            WidthRequest="300" />
+    </VerticalStackLayout>
+</controls:BaseChartView>

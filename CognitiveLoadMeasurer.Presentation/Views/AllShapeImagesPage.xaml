@@ -1,0 +1,160 @@
+﻿<view:BasePage 
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:CognitiveLoadMeasurer.Presentation.ViewModels"
+    xmlns:view="clr-namespace:CognitiveLoadMeasurer.Presentation.Views"
+    xmlns:toolkit="clr-namespace:CommunityToolkit.Maui.Behaviors;assembly=CommunityToolkit.Maui"
+    x:Class="CognitiveLoadMeasurer.Presentation.Views.AllShapeImagesPage"
+    Title="Shape Images" 
+    >
+    <ScrollView>
+        <Grid HorizontalOptions="Center">
+            <Grid.WidthRequest>
+                <MultiBinding Converter="{StaticResource PercentageWidthConverter}">
+                    <Binding Path="WindowWidth" />
+                    <Binding Path="AppWidthPercentage" />
+                </MultiBinding>
+            </Grid.WidthRequest>
+            <VerticalStackLayout Padding="10">
+                <!-- Action Controls -->
+                <Border Style="{StaticResource ItemBorderStyle}">
+                    <Grid ColumnDefinitions="*,*,*,*,*,*">
+                        <Label Text="Import new Svg Image ℹ" Grid.Column="0" ToolTipProperties.Text="Import a svg from disk. This svg can be used by all participants."/>
+                        <Button Text="Import" Command="{Binding UploadShapeImageCommand}" Grid.Column="1"/>
+                        <Label Text="Paste svg syntax ℹ" Grid.Column="2" ToolTipProperties.Text="You can paste raw xml that will be parsed to svg image."/>
+                        <Button Text="Paste code" Command="{Binding PasteRawSvgCodeCommand}" Grid.Column="3" IsEnabled="{Binding IsEnabledPasteRawCode}"/>
+                        <Label Text="Add selected svgs to task ℹ" Grid.Column="4" ToolTipProperties.Text="You can add shapes to a task at the Researcher ==> experiment ==> task page." />
+                        <Button Text="Add to Task" Command="{Binding SaveSelectedShapeImagesCommand}" BackgroundColor="LightBlue" Grid.Column="5" IsEnabled="{Binding IsEnabledSave}" ToolTipProperties.Text="Select the images you want to include in the task, then press Save"   />
+                    </Grid>
+                </Border>
+
+                <!-- Filter Controls -->
+                <Border Style="{StaticResource ItemBorderStyle}">
+                    <Grid ColumnDefinitions="*,*">
+                        <Entry Placeholder="Filter by filename" Text="{Binding FilterText, Mode=TwoWay}" IsVisible="{Binding IsVisible}"/>
+                        <!--<Picker Title="Filter by Munzner Ranking"
+                            ItemsSource="{Binding MunznerRankings}"
+                            ItemDisplayBinding="{Binding DisplayName}"
+                            SelectedItem="{Binding SelectedMunznerRanking, Mode=TwoWay}"
+                            HorizontalOptions="Center"
+                            IsVisible="{Binding IsVisible}" 
+                            Grid.Column="1" />-->
+                    </Grid>
+                </Border>
+
+                <!-- Header Row -->
+                <Grid Padding="5" IsVisible="{Binding IsVisible}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- File Name Header with arrow and tap gesture -->
+                    <StackLayout Grid.Column="0" Orientation="Horizontal" HorizontalOptions="CenterAndExpand" VerticalOptions="Center">
+                        <StackLayout.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding SortByFileNameCommand}" />
+                        </StackLayout.GestureRecognizers>
+                        <Label Text="File Name" HorizontalTextAlignment="Center" VerticalOptions="Center" FontAttributes="Bold"/>
+                        <Label Text="{Binding FileNameSortArrow}" HorizontalTextAlignment="Center" VerticalOptions="Center" FontAttributes="Bold"/>
+                    </StackLayout>
+
+                    <!-- Image Header -->
+                    <Label Text="Image" Grid.Column="1" HorizontalOptions="Center" VerticalOptions="Center" HorizontalTextAlignment="Center" FontAttributes="Bold"/>
+
+                    <!-- Munzner Ranking Header with arrow and tap gesture -->
+                    <!--<StackLayout Grid.Column="2" Orientation="Horizontal" HorizontalOptions="CenterAndExpand" VerticalOptions="Center">
+                        <StackLayout.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding SortByMunznerRankingCommand}" />
+                        </StackLayout.GestureRecognizers>
+                        <Label Text="Munzner Ranking" HorizontalTextAlignment="Center" VerticalOptions="Center" FontAttributes="Bold"/>
+                        <Label Text="{Binding RankingSortArrow}" HorizontalTextAlignment="Center" VerticalOptions="Center" FontAttributes="Bold"/>
+                    </StackLayout>-->
+
+                    <!-- Export Header -->
+                    <Label Text="Export" Grid.Column="3" HorizontalOptions="Center" VerticalOptions="Center" HorizontalTextAlignment="Center" FontAttributes="Bold"/>
+
+                    <!-- Delete Header -->
+                    <Label Text="Delete" Grid.Column="4" HorizontalOptions="Center" VerticalOptions="Center" HorizontalTextAlignment="Center" FontAttributes="Bold"/>
+                </Grid>
+
+                <!-- CollectionView for Shape Images -->
+                <CollectionView ItemsSource="{Binding FilteredShapeImageDtos}"
+                            x:Name="ShapeImagesCollectionView"
+                            SelectionMode="Multiple"
+                            SelectedItems="{Binding SelectedShapeImageDtos}">
+                    <CollectionView.ItemsLayout>
+                        <LinearItemsLayout Orientation="Vertical"/>
+                    </CollectionView.ItemsLayout>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource ItemBorderStyle}">
+                                <Grid Padding="10" HorizontalOptions="FillAndExpand">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- File Name Display -->
+                                    <Label Text="{Binding FileName}"
+                                       Grid.Column="1"
+                                       HorizontalOptions="CenterAndExpand"
+                                       VerticalOptions="Center"
+                                       HorizontalTextAlignment="Center" />
+                                    <Image Source="{Binding Data, Converter={StaticResource SvgBytesToImageSourceConverter}}"
+                                       WidthRequest="200" 
+                                       Aspect="AspectFit"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center" />
+                                    <!-- Picker for MunznerRanking -->
+                                    <!--<Picker x:Name="RankingPicker"
+                                            Grid.Column="2"
+                                            Title="Ranking"
+                                            ItemsSource="{Binding BindingContext.MunznerRankings, Source={x:Reference ShapeImagesCollectionView}}"
+                                            SelectedItem="{Binding SelectedRankingMetadata, Mode=TwoWay}"
+                                            HorizontalOptions="CenterAndExpand"
+                                            VerticalOptions="Center"
+                                            WidthRequest="150"
+                                            SelectedIndexChanged="RankingPicker_SelectedIndexChanged">              
+                                        <Picker.ItemDisplayBinding>
+                                            <Binding Path="DisplayName" />
+                                        </Picker.ItemDisplayBinding>
+                                    </Picker>-->
+
+
+                                    <Button Grid.Column="2"
+                                        Text="Edit"
+                                        BackgroundColor="Green"
+                                        Command="{Binding BindingContext.EditShapeImageCommand, Source={x:Reference ShapeImagesCollectionView}}"
+                                        CommandParameter="{Binding .}"
+                                        HorizontalOptions="Center"
+                                        VerticalOptions="Center" />
+                                    <!-- Export Button -->
+                                    <Button Grid.Column="3"
+                                        Text="Export"
+                                        BackgroundColor="Blue"
+                                        Command="{Binding BindingContext.ExportShapeImageAsSvgToDiskCommand, Source={x:Reference ShapeImagesCollectionView}}"
+                                        CommandParameter="{Binding .}"
+                                        HorizontalOptions="Center" VerticalOptions="Center" />
+
+                                    <!-- Delete Button -->
+                                    <Button Grid.Column="4"
+                                        Text="Delete"
+                                        BackgroundColor="Red"
+                                        Command="{Binding BindingContext.DeleteShapeImageCommand, Source={x:Reference ShapeImagesCollectionView}}"
+                                        CommandParameter="{Binding .}"
+                                        HorizontalOptions="Center" VerticalOptions="Center" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </VerticalStackLayout>
+        </Grid>
+    </ScrollView>
+</view:BasePage>

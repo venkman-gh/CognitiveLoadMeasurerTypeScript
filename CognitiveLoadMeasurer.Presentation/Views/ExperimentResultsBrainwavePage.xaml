@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<view:BasePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:view="clr-namespace:CognitiveLoadMeasurer.Presentation.Views"
+             xmlns:controls="clr-namespace:CognitiveLoadMeasurer.Presentation.Controls"
+             x:Class="CognitiveLoadMeasurer.Presentation.Views.ExperimentResultsBrainwavePage"
+             Title="🧠 Emotiv">
+    <ScrollView>
+            <Grid HorizontalOptions="Center">
+                <Grid.WidthRequest>
+                    <MultiBinding Converter="{StaticResource PercentageWidthConverter}">
+                        <Binding Path="WindowWidth" />
+                        <Binding Path="AppWidthPercentage" />
+                    </MultiBinding>
+                </Grid.WidthRequest>
+            <VerticalStackLayout Padding="10" Spacing="10"  x:Name="Charts">
+                <HorizontalStackLayout Spacing="10">
+                    <HorizontalStackLayout>
+                        <CheckBox IsChecked="{Binding ShowTheta}" />
+                        <Label Text="Theta" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+
+                    <HorizontalStackLayout>
+                        <CheckBox IsChecked="{Binding ShowAlpha}" />
+                        <Label Text="Alpha" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+
+                    <HorizontalStackLayout>
+                        <CheckBox IsChecked="{Binding ShowBetaL}" />
+                        <Label Text="BetaL" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+
+                    <HorizontalStackLayout>
+                        <CheckBox IsChecked="{Binding ShowBetaH}" />
+                        <Label Text="BetaH" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+
+                    <HorizontalStackLayout>
+                        <CheckBox IsChecked="{Binding ShowGamma}" />
+                        <Label Text="Gamma" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                </HorizontalStackLayout>
+
+
+                <CollectionView ItemsSource="{Binding AllLineCharts}">
+                    <CollectionView.ItemsLayout>
+                        <LinearItemsLayout Orientation="Vertical" />
+                    </CollectionView.ItemsLayout>
+
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <controls:LineChartView
+                ChartLabel="{Binding ChartLabel}"
+                Series="{Binding Series}"
+                XAxis="{Binding XAxis}"
+                YAxis="{Binding YAxis}" />
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+
+
+            </VerticalStackLayout>
+
+        </Grid>
+    </ScrollView>
+</view:BasePage>

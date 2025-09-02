@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="CognitiveLoadMeasurer.Presentation.Views.MenuBar.GeneralSettingsPage" 
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             Title="General settings">
+    <Grid HorizontalOptions="Center">
+        <Grid.WidthRequest>
+            <MultiBinding Converter="{StaticResource PercentageWidthConverter}">
+                <Binding Path="WindowWidth"/>
+                <Binding Path="AppWidthPercentage"/>
+            </MultiBinding>
+        </Grid.WidthRequest>
+
+        <VerticalStackLayout>
+            <ContentView ControlTemplate="{StaticResource ZuydBorderedTemplate}">
+                <StackLayout>
+                    <Label Text="Set the width percentage the content can take up." VerticalOptions="Center" HorizontalOptions="Center" />
+                    <Slider 
+                    Maximum="1"
+                    Minimum="0.5"
+                    Value="{Binding AppWidthPercentage, Mode=TwoWay}"
+                    x:Name="SliderSettings"
+                    ValueChanged="Slider_ValueChanged" />
+
+
+                    <ContentView ControlTemplate="{StaticResource ZuydBorderedTemplate}">
+                        <StackLayout>
+                            <Label Text="Set the output folder where to store the experiment results" VerticalOptions="Center" HorizontalOptions="Center" />
+                            <Button Text="Choose Folder" Command="{Binding SetAppOutputFolderPathCommand}" />
+                            <Label Text="{Binding AppOutputFolderPath}" />
+                        </StackLayout>
+                    </ContentView>
+                    <ContentView ControlTemplate="{StaticResource ZuydBorderedTemplate}">
+                        <StackLayout>
+                            <Label Text="Copy logs to output folder" VerticalOptions="Center" HorizontalOptions="Center" />
+                            <Button Text="Copy" Command="{Binding CopyAppLogToOutputFolderCommand}" />
+                        </StackLayout>
+                    </ContentView>
+                </StackLayout>
+            </ContentView>
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

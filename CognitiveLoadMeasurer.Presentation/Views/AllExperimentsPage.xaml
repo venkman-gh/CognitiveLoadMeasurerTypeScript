@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<view:BasePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:view="clr-namespace:CognitiveLoadMeasurer.Presentation.Views"
+             xmlns:dtos="clr-namespace:CognitiveLoadMeasurer.UseCases.Models.Dtos;assembly=CognitiveLoadMeasurer.UseCases"
+             x:Class="CognitiveLoadMeasurer.Presentation.Views.AllExperimentsPage"
+             Title="{Binding PageTitle}">
+    <ScrollView>
+        <Grid HorizontalOptions="Center">
+            <Grid.WidthRequest>
+                <MultiBinding Converter="{StaticResource PercentageWidthConverter}">
+                    <Binding Path="WindowWidth" />
+                    <Binding Path="AppWidthPercentage" />
+                </MultiBinding>
+            </Grid.WidthRequest>
+            <StackLayout>
+                <Border Style="{StaticResource ItemBorderStyle}">
+                    <Grid ColumnDefinitions="*,*,*" RowDefinitions="*,*,*,*">
+                        <Label Text="{Binding Message}" FontSize="Large" TextColor="Red" IsVisible="{Binding IsVisible}" Grid.Column="0" Grid.Row="0"/>
+                        <Label Text="Enter experiment title" Grid.Column="0" Grid.Row="1" />
+                        <Entry Text="{Binding ExperimentDto.Title}" Placeholder="Title" Grid.Column="0" Grid.Row="2"/>
+                        <Label Text="Enter Welcome description" Grid.Column="1" Grid.Row="1" />
+                        <Entry Text="{Binding ExperimentDto.Description}" Placeholder="Enter a welcome description" Grid.Column="1" Grid.Row="2"/>
+                        <Label Text="Enter Debriefing description" Grid.Column="2" Grid.Row="1" />
+                        <Entry Text="{Binding ExperimentDto.DebriefingDescription}" Placeholder="Enter a debriefing description" Grid.Column="2" Grid.Row="2"/>
+
+                        <Button Text="Add a new experiment" Command="{Binding SaveNewExperimentCommand}" IsEnabled="{Binding IsEnabled}" Grid.ColumnSpan="3" Grid.Row="3"/>
+                    </Grid>
+                </Border>
+                <StackLayout>
+                    <!-- Header -->
+                    <Grid Padding="5"  HorizontalOptions="FillAndExpand">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Label Text="Title" Grid.Column="0"
+                           HorizontalOptions="Center" VerticalOptions="Center"
+                           HorizontalTextAlignment="Center" FontAttributes="Bold" />
+                                        <Label Text="Welcome Description" Grid.Column="1"
+                           HorizontalOptions="Center" VerticalOptions="Center"
+                           HorizontalTextAlignment="Center" FontAttributes="Bold" />
+                                        <Label Text="Debriefing Description" Grid.Column="2"
+                           HorizontalOptions="Center" VerticalOptions="Center"
+                           HorizontalTextAlignment="Center" FontAttributes="Bold" />
+                    </Grid>
+
+                    <!-- ListView -->
+                    <ListView ItemsSource="{Binding ExperimentDtos}" x:Name="LvExperiments" ItemTapped="LvExperiments_ItemTapped"  
+                        SeparatorVisibility="None"
+                        HorizontalOptions="FillAndExpand">
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="dtos:ExperimentDto">
+                                <ViewCell>
+                                    <Border Style="{StaticResource ItemBorderStyle}" Padding="5">
+                                        <Grid HorizontalOptions="FillAndExpand">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Label Text="{Binding Title}" Grid.Column="0"
+                                                 HorizontalOptions="Center" VerticalOptions="Center"
+                                                 HorizontalTextAlignment="Center"/>
+                                                                        <Label Text="{Binding Description}" Grid.Column="1"
+                                                 HorizontalOptions="Center" VerticalOptions="Center"
+                                                 HorizontalTextAlignment="Center"/>
+                                                                        <Label Text="{Binding DebriefingDescription}" Grid.Column="2"
+                                                 HorizontalOptions="Center" VerticalOptions="Center"
+                                                 HorizontalTextAlignment="Center"/>
+                                        </Grid>
+                                    </Border>
+                                </ViewCell>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </StackLayout>
+            </StackLayout>
+        </Grid>
+    </ScrollView>
+</view:BasePage>

@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<view:BasePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+               xmlns:dg="clr-namespace:Maui.DataGrid;assembly=Maui.DataGrid"
+               xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.Maui;assembly=LiveChartsCore.SkiaSharpView.Maui"
+               xmlns:view="clr-namespace:CognitiveLoadMeasurer.Presentation.Views"
+               x:Class="CognitiveLoadMeasurer.Presentation.Views.ExperimentResultsHomePage"
+               Title="🔍 Metrics">
+
+    <ScrollView>
+        <Grid HorizontalOptions="Center">
+            <Grid.WidthRequest>
+                <MultiBinding Converter="{StaticResource PercentageWidthConverter}">
+                    <Binding Path="WindowWidth" />
+                    <Binding Path="AppWidthPercentage" />
+                </MultiBinding>
+            </Grid.WidthRequest>
+            <VerticalStackLayout Padding="10" Spacing="10">
+
+                <HorizontalStackLayout Spacing="10" Padding="0,0,0,10" VerticalOptions="Center">
+                    <Label Text="Filters:" FontAttributes="Bold" />
+
+                    <Picker Title="Participant"
+            ItemsSource="{Binding AllParticipants}"
+            SelectedItem="{Binding SelectedParticipant}"
+            WidthRequest="150" />
+
+                    <Picker Title="Task #"
+            ItemsSource="{Binding AllTaskNumbers}"
+            SelectedItem="{Binding SelectedTaskNr}"
+            WidthRequest="120" />
+
+                    <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
+                        <Label Text="Min Duration (s)" FontSize="12" HorizontalTextAlignment="Center" />
+                        <Entry Placeholder="e.g. 10"
+               Keyboard="Numeric"
+               Text="{Binding MinDurationSeconds}"
+               WidthRequest="100" />
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
+                        <Label Text="Max Duration (s)" FontSize="12" HorizontalTextAlignment="Center" />
+                        <Entry Placeholder="e.g. 60"
+               Keyboard="Numeric"
+               Text="{Binding MaxDurationSeconds}"
+               WidthRequest="100" />
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
+                        <Label Text="Min Clicks" FontSize="12" HorizontalTextAlignment="Center" />
+                        <Entry Placeholder="e.g. 5"
+               Keyboard="Numeric"
+               Text="{Binding MinClicks}"
+               WidthRequest="80" />
+                    </VerticalStackLayout>
+                    <Label Text="Export results to disk:" FontAttributes="Bold" />
+
+                    <Button Text="Export results" Clicked="OnExportResultsClicked" />
+
+                </HorizontalStackLayout>
+
+
+
+                <dg:DataGrid 
+            ItemsSource="{Binding FilteredTasks}"
+            HeaderBackground="#eeeeee"
+            RowHeight="50"
+            RowTappedCommand="{Binding RowTappedCommand}">
+                    <dg:DataGrid.NoDataView>
+                        <Label Text="No available results." HorizontalOptions="Center" VerticalOptions="Center"/>
+                    </dg:DataGrid.NoDataView>
+                    <dg:DataGrid.Columns>
+                        <dg:DataGridColumn Title="Task Nr" PropertyName="TaskNr" />
+                        <dg:DataGridColumn Title="Task Title" PropertyName="TaskDescription" />
+                        <dg:DataGridColumn Title="Task Complexity" PropertyName="TaskComplexityScore" StringFormat="{}{0:F2}" />
+                        <dg:DataGridColumn Title="Participant" PropertyName="ParticipantName" />
+                        <dg:DataGridColumn Title="Width" PropertyName="WindowWidth" />
+                        <dg:DataGridColumn Title="Height" PropertyName="WindowHeight" />
+                        <dg:DataGridColumn Title="Date" PropertyName="DateFormatted"/>
+                        <dg:DataGridColumn Title="Duration" PropertyName="Duration">
+                            <dg:DataGridColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Label Text="{Binding ., Converter={StaticResource DurationSecondsConverter}}" />
+                                        </DataTemplate>
+                            </dg:DataGridColumn.CellTemplate>
+                        </dg:DataGridColumn>
+
+                        <dg:DataGridColumn Title="Clicks" PropertyName="NrOfClicks" />
+                    </dg:DataGrid.Columns>
+                </dg:DataGrid>
+
+
+            </VerticalStackLayout>
+        </Grid>
+    </ScrollView>
+</view:BasePage>

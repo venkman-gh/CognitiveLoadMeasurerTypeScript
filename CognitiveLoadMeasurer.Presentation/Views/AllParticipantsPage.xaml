@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<view:BasePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:CognitiveLoadMeasurer.Presentation.ViewModels"
+             xmlns:view="clr-namespace:CognitiveLoadMeasurer.Presentation.Views"
+             x:Class="CognitiveLoadMeasurer.Presentation.Views.AllParticipantsPage"
+             Title="AllParticipantsPage">
+    <!-- we can scale the used width space by the converter -->
+    <Grid HorizontalOptions="Center">
+        <Grid.WidthRequest>
+            <MultiBinding Converter="{StaticResource PercentageWidthConverter}">
+                <Binding Path="WindowWidth" />
+                <Binding Path="AppWidthPercentage" />
+            </MultiBinding>
+        </Grid.WidthRequest>
+    <VerticalStackLayout>
+            <Border Style="{StaticResource ItemBorderStyle}">
+                <Grid ColumnDefinitions="*,*,*" RowDefinitions="*,*,*">
+                    <Label Text="{Binding Message}" FontSize="Large" TextColor="Red" IsVisible="{Binding IsVisible}" Grid.Column="0" Grid.Row="0"/>
+                    <Label Text="Enter name of new participant" Grid.Column="0" Grid.Row="0" />
+                    <Entry Text="{Binding ParticipantDto.Name}" Placeholder="Enter name" Grid.Column="0" Grid.Row="1"/>
+                    <Button Text="Add participant" Command="{Binding SaveNewParticipantCommand}" IsEnabled="{Binding IsEnabled}" Grid.Column="2" Grid.Row="1"/>
+                </Grid>
+            </Border>
+            <StackLayout>
+                <Label Text="Select a participant from the list below" IsVisible="{Binding IsVisible}" />
+                <ListView ItemsSource="{Binding Participants}" x:Name="LVResearchers" ItemTapped="LVParticipants_ItemTapped">
+                    <ListView.ItemTemplate>
+                        <DataTemplate>
+                            <ViewCell>
+                                <Border Style="{StaticResource ItemBorderStyle}">
+                                    <Grid ColumnDefinitions="*,*">
+                                        <Label Text="{Binding Name}" Margin="10" Grid.Column="0" />
+                                    </Grid>
+                                </Border>
+                            </ViewCell>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+            </StackLayout>
+        </VerticalStackLayout>
+    </Grid>
+</view:BasePage>

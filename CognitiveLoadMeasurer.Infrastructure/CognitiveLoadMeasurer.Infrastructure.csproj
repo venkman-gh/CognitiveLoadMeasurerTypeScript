@@ -1,0 +1,35 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+	  <TargetFramework>net9.0</TargetFramework>
+	  <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Platforms>AnyCPU;x64</Platforms>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="9.0.2" />
+    <PackageReference Include="Serilog" Version="4.3.0" />
+    <PackageReference Include="Serilog.Sinks.File" Version="7.0.0" />
+    <PackageReference Include="UXI.Filters" Version="2.0.0" />
+    <PackageReference Include="UXI.GazeFilter" Version="3.0.0" />
+    <PackageReference Include="UXI.GazeFilter.VelocityCalculation" Version="3.0.0" />
+    <PackageReference Include="UXI.GazeToolkit" Version="3.0.0" />
+    <PackageReference Include="UXI.GazeToolkit.Serialization" Version="3.0.0" />
+    <PackageReference Include="UXI.Serialization" Version="4.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CognitiveLoadMeasurer.UseCases.EyeTrackerAccess\CognitiveLoadMeasurer.UseCases.EyeTrackerAccess.csproj" />
+    <ProjectReference Include="..\CognitiveLoadMeasurer.UseCases.Visualizations\CognitiveLoadMeasurer.UseCases.Visualizations.csproj" />
+    <ProjectReference Include="..\CognitiveLoadMeasurer.UseCases\CognitiveLoadMeasurer.UseCases.csproj" />
+    <ProjectReference Include="..\CognitiveLoadMeasurer.Domain.Visualizations\CognitiveLoadMeasurer.Domain.Visualizations.csproj" />
+    <ProjectReference Include="..\CognitiveLoadMeasurer.Domain\CognitiveLoadMeasurer.Domain.csproj" />
+    <ProjectReference Include="..\CortexAccess\CortexAccess.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Factories\Interfaces\" />
+  </ItemGroup>
+
+</Project>

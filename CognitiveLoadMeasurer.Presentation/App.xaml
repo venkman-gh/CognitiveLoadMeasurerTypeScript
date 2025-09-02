@@ -1,0 +1,62 @@
+﻿<?xml version = "1.0" encoding = "UTF-8" ?>
+<Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:CognitiveLoadMeasurer.Presentation"
+             x:Class="CognitiveLoadMeasurer.Presentation.App">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Resources/Styles/Colors.xaml" />
+                <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
+                <ResourceDictionary Source="Resources/Styles/Converters.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <Style TargetType="Label">
+                <Setter Property="Margin" Value="5" />
+                <Setter Property="HorizontalOptions" Value="Center" />
+                <Setter Property="VerticalOptions" Value="Center" />
+                <Setter Property="HorizontalTextAlignment" Value="Center" />
+            </Style>
+            <Style TargetType="Button">
+                <Setter Property="HorizontalOptions" Value="Center" />
+            </Style>
+
+            <Style TargetType="Entry">
+                <Setter Property="Margin" Value="10" />
+            </Style>
+            <Style x:Key="ItemBorderStyle" TargetType="Border">
+                <Setter Property="Stroke" Value="DarkGray" />
+                <Setter Property="StrokeThickness" Value="2" />
+                <Setter Property="Padding" Value="5" />
+                <Setter Property="Margin" Value="5" />
+                <Setter Property="StrokeShape">
+                    <Setter.Value>
+                        <RoundRectangle CornerRadius="5" />
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <ControlTemplate x:Key="ZuydRoundedBorderTemplate">
+                <Border Stroke="Black" StrokeThickness="1">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="10" />
+                    </Border.StrokeShape>
+                    <ContentPresenter />
+                </Border>
+            </ControlTemplate>
+            <ControlTemplate x:Key="ZuydBorderedTemplate">
+                <Border Stroke="Black" StrokeThickness="1" Margin="10">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="10,10,10,10" />
+                    </Border.StrokeShape>
+                    <StackLayout Spacing="10" Padding="10" >
+                        <StackLayout.Resources>
+                            <Style TargetType="Label">
+                                <Setter Property="Margin" Value="10"/>
+                            </Style>
+                        </StackLayout.Resources>
+                        <ContentPresenter />
+                    </StackLayout>
+                </Border>
+            </ControlTemplate>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

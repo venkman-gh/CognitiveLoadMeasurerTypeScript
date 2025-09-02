@@ -1,0 +1,16 @@
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="CognitiveLoadMeasurer.Presentation.Controls.EmotivConnectionStatus">
+    <Border Style="{StaticResource ItemBorderStyle}">
+        <VerticalStackLayout Spacing="8" HorizontalOptions="Center">
+            <BoxView x:Name="ConnectionIndicator"
+                 WidthRequest="20"
+                 HeightRequest="20"
+                 CornerRadius="10"
+                 Color="Red"
+                 HorizontalOptions="Center" />
+            <Label Text="{Binding ConnectionMessage}"
+               HorizontalOptions="Center" />
+    </VerticalStackLayout>
+    </Border>
+</ContentView>

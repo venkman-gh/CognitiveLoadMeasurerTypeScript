@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<view:BasePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:CognitiveLoadMeasurer.Presentation.ViewModels"
+             xmlns:view="clr-namespace:CognitiveLoadMeasurer.Presentation.Views"
+             x:Class="CognitiveLoadMeasurer.Presentation.Views.EditShapeImagePage"
+             Title="EditShapeImagePage">
+    <ScrollView>
+            <Grid HorizontalOptions="Center">
+        <Grid.WidthRequest>
+            <MultiBinding Converter="{StaticResource PercentageWidthConverter}">
+                <Binding Path="WindowWidth" />
+                <Binding Path="AppWidthPercentage" />
+            </MultiBinding>
+        </Grid.WidthRequest>
+        <VerticalStackLayout Padding="20" Spacing="15">
+            <Label Text="Filename:" FontAttributes="Bold"/>
+            <Entry Text="{Binding FileName}" FontAttributes="Bold" Placeholder="Enter a filename here." />
+            <Label Text="SVG Preview:" FontAttributes="Bold"/>
+            <Border Stroke="Black" StrokeThickness="1" Padding="0"
+                    HorizontalOptions="Center" VerticalOptions="Center">
+                <Image Source="{Binding SvgCode, Converter={StaticResource SvgToImageSourceConverter}}" 
+               HeightRequest="200" 
+               WidthRequest="200" 
+               Aspect="AspectFit" 
+               HorizontalOptions="Center"/>
+            </Border>
+            <Label Text="SVG Code:" FontAttributes="Bold" />
+            <Editor Text="{Binding SvgCode, Mode=TwoWay}" 
+                AutoSize="TextChanges" 
+                HeightRequest="300"
+                FontFamily="Consolas"
+                Placeholder="Paste your svg xml code here."/>
+            <Button Text="Copy Code" Command="{Binding CopySvgCodeCommand}" IsEnabled="{Binding IsEnabledCopyCode}" />
+            <Button Text="Save" Command="{Binding SaveCommand}" IsEnabled="{Binding IsEnabledSave}" />
+        </VerticalStackLayout>
+    </Grid>
+    </ScrollView>
+
+</view:BasePage>

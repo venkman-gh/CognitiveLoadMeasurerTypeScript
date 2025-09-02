@@ -1,0 +1,196 @@
+﻿<view:BasePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+               xmlns:vm="clr-namespace:CognitiveLoadMeasurer.Presentation.ViewModels"
+               xmlns:view="clr-namespace:CognitiveLoadMeasurer.Presentation.Views"
+               xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+               x:Class="CognitiveLoadMeasurer.Presentation.Views.ExperimentDetailPage"
+               Title="ExperimentDetailPage">
+    <view:BasePage.Resources>
+        <ResourceDictionary>
+            <!-- Center all Labels by default -->
+            <Style TargetType="Label">
+                <Setter Property="HorizontalOptions" Value="Center" />
+                <Setter Property="HorizontalTextAlignment" Value="Center" />
+            </Style>
+
+            <!-- Center all Buttons by default -->
+            <Style TargetType="Button">
+                <Setter Property="HorizontalOptions" Value="Center" />
+            </Style>
+        </ResourceDictionary>
+    </view:BasePage.Resources>
+
+    <ScrollView>
+        <Grid HorizontalOptions="Center">
+            <Grid.WidthRequest>
+                <MultiBinding Converter="{StaticResource PercentageWidthConverter}">
+                    <Binding Path="WindowWidth" />
+                    <Binding Path="AppWidthPercentage" />
+                </MultiBinding>
+            </Grid.WidthRequest>
+            <StackLayout Padding="10">
+                <Border Style="{StaticResource ItemBorderStyle}">
+                    <Grid ColumnDefinitions="*,*,*" RowDefinitions="*,*,*,*,*,*,*,*">
+                        <Label Text="Title" Grid.Column="0" Grid.Row="0"/>
+                        <Entry Text="{Binding ExperimentDto.Title}" Grid.Column="0" Grid.Row="1" IsReadOnly="True" />
+                        <Label Text="Created by:" Grid.Column="1" Grid.Row="0" />
+                        <Entry Text="{Binding ResearcherDto.FirstName}" Grid.Column="1" Grid.Row="1" IsReadOnly="True"/>
+                        <Entry Text="{Binding ResearcherDto.LastName}" Grid.Column="2" Grid.Row="1" IsReadOnly="True"/>
+                        <Label Text="Created on:" Grid.Column="0" Grid.Row="2" />
+                        <Entry Text="{Binding ExperimentDto.CreatedAt, Converter={StaticResource DateTimeConverter}, Mode=OneWay}" 
+                               Grid.Column="0" Grid.Row="3" IsReadOnly="True"/>
+                        <Label Text="Nr of tasks in this experiment:" Grid.Column="1" Grid.Row="2"/>
+                        <Entry Text="{Binding TaskConfigurationsCount}" Grid.Column="1" Grid.Row="3" IsReadOnly="True" />
+                        <Label Text="Nr of participants in this experiment:" Grid.Column="2" Grid.Row="2"/>
+                        <Entry Text="{Binding ParticipantsCount}" Grid.Column="2" Grid.Row="3" IsReadOnly="True" />
+                        <Label Text="Welcome Description"  Grid.Column="0" Grid.Row="4"/>
+                        <Editor Text="{Binding Description, Mode=TwoWay}" Grid.Row="5" Grid.Column="0" HeightRequest="70" Placeholder="Enter a description about this experiment.">
+                            <Editor.Behaviors>
+                                <toolkit:EventToCommandBehavior EventName="TextChanged" Command="{Binding AutoSaveCommand}" />
+                            </Editor.Behaviors>
+                        </Editor>
+                        <Label Text="Debriefing Description" Grid.Column="1" Grid.Row="4"/>
+                        <Editor Text="{Binding DebriefingDescription, Mode=TwoWay}" Grid.Row="5" Grid.Column="1" HeightRequest="70" Placeholder="Enter a debriefing message about this experiment.">
+                            <Editor.Behaviors>
+                                <toolkit:EventToCommandBehavior EventName="TextChanged" Command="{Binding AutoSaveCommand}" />
+                            </Editor.Behaviors>
+                        </Editor>
+                        <Label Text="Grid Complexity Baseline Size ℹ" Grid.Column="2" Grid.Row="4" ToolTipProperties.Text="Enter the number of cells that is considered the largest grid in this experiment. This is used to calculate the complexity of the task, combined with the position of the solution image and Munzner Ranking." />
+                        <Entry Text="{Binding GridComplexityBaselineSize, Mode=TwoWay}"  Placeholder="Enter nr of cells in grid" Grid.Column="2" Grid.Row="5" >
+                            <Entry.Behaviors>
+                                <toolkit:NumericValidationBehavior
+                                    MinimumValue="1"
+                                    MaximumValue="10000"
+                                />
+                            </Entry.Behaviors>
+                        </Entry>
+
+
+                    </Grid>
+                </Border>
+                <Border Style="{StaticResource ItemBorderStyle}">
+                    <Grid ColumnDefinitions="*,*,*,*" RowDefinitions="*,*">
+                        <Label Text="Add a new task: ℹ" HorizontalOptions="Center" FontSize="Small" Grid.Column="0" ToolTipProperties.Text="This can only be changed until a task is finished by a participant."/>
+                        <Label Text="Manage participants: ℹ" HorizontalOptions="Center" FontSize="Small" Grid.Column="1" ToolTipProperties.Text="Add or remove participants from this experiment."/>
+                        <Label Text="Shuffle Tasks ℹ" HorizontalOptions="Center" FontSize="Small" Grid.Column="2" ToolTipProperties.Text="Once a participant has finished a task, this setting cannot be changed anymore."/>
+                        <Label Text="Show results" HorizontalOptions="Center" Grid.Column="4" Grid.Row="0" FontSize="Small"/>
+                        <Button Text="Add" Command="{Binding GoToTaskConfigurationPageCommand}" Grid.Column="0" Grid.Row="1" IsEnabled="{Binding IsEnabledAddTasks}" HorizontalOptions="Center" VerticalOptions="Center" Margin="10,0,0,0"/>
+                        <Button Text="Manage" Command="{Binding GoToAllParticipantsCommand}" Grid.Column="1" Grid.Row="1" HorizontalOptions="Center" VerticalOptions="Center" Margin="10,0,0,0"/>
+                        <Switch IsToggled="{Binding ExperimentDto.RandomizeTasks}" Toggled="OnSwitchToggled" Grid.Column="2" Grid.Row="1" IsEnabled="{Binding IsEnabledAddTasks}" HorizontalOptions="Center" VerticalOptions="Center" Margin="10,0,0,0"/>
+                        <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}" HorizontalOptions="Center" VerticalOptions="Center" Grid.Column="4" Grid.Row="1"/>
+                        <Button Text="Show results" Command="{Binding GoToExperimentResultsCommand}" IsEnabled="{Binding IsEnabledResults}" Grid.Column="4" Grid.Row="1" HorizontalOptions="Center" VerticalOptions="Center"/>
+                    </Grid>
+                </Border>
+
+                <CollectionView ItemsSource="{Binding TaskConfigurationViewModelItems}"
+                SelectionMode="Single"
+                SelectedItem="{Binding SelectedTaskConfigurationViewModelItem, Mode=TwoWay}"
+                SelectionChangedCommand="{Binding HandleItemSelectionCommand}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Padding="10" RowSpacing="10">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <Grid Grid.Row="0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackLayout Grid.Column="0">
+                                        <Label Text="Task nr:"  />
+                                        <Label Text="{Binding Nr}" />
+                                    </StackLayout>
+                                    <StackLayout Grid.Column="1">
+                                        <Label Text="Description:"  />
+                                        <Label Text="{Binding TaskConfigurationDto.Description}" />
+                                    </StackLayout>
+                                    <StackLayout Grid.Column="2">
+                                        <Label Text="Munzner Ranking:"/>
+                                        <Label Text="{Binding TaskConfigurationDto.MunznerRankingCsv}" />
+                                    </StackLayout>
+                                    <StackLayout Grid.Column="3">
+                                        <Label Text="Rows:" />
+                                        <Label Text="{Binding TaskConfigurationDto.Rows}" />
+                                    </StackLayout>
+                                    <StackLayout Grid.Column="4">
+                                        <Label Text="Columns:" />
+                                        <Label Text="{Binding TaskConfigurationDto.Columns}" />
+                                    </StackLayout>
+                                    <StackLayout Grid.Column="5">
+                                        <Label Text="Solution Column:"  />
+                                        <Label Text="{Binding TaskConfigurationDto.SolutionColumn}" />
+                                    </StackLayout>
+                                    <StackLayout Grid.Column="6">
+                                        <Label Text="Solution Row:"/>
+                                        <Label Text="{Binding TaskConfigurationDto.SolutionRow}" />
+                                    </StackLayout>
+                                    <StackLayout Grid.Column="7">
+                                        <Label Text="Uses animation:"  />
+                                        <CheckBox IsChecked="{Binding TaskConfigurationDto.EnableAnimation}" IsEnabled="False" HorizontalOptions="Center" />
+                                    </StackLayout>
+                                    <StackLayout Grid.Column="8">
+                                        <Label Text="Complexity score: ℹ" ToolTipProperties.Text="Complexity is based on gridsize, location of the solution image and MunznerRanking of the solution image"  />
+                                        <Label Text="{Binding TaskConfigurationDto.ComplexityScore, 
+                                                      Converter={StaticResource RoundDoubleToConverter}, 
+                                                      ConverterParameter=2}" IsEnabled="False" HorizontalOptions="Center" />
+                                    </StackLayout>
+                                    <StackLayout Grid.Column="9">
+                                        <Button Text="⧉"
+                                            Command="{Binding DuplicateCommand}"
+                                            ToolTipProperties.Text="Duplicate this task" />
+                                    </StackLayout>
+                                    <StackLayout Grid.Column="10">
+                                        <Button Text="▲"
+                                            Command="{Binding MoveUpCommand}"
+                                            IsEnabled="{Binding IsMoveUpEnabled}" />
+                                    </StackLayout>
+                                    <StackLayout Grid.Column="11">
+                                        <Button Text="▼"
+                                            Command="{Binding MoveDownCommand}"
+                                            IsEnabled="{Binding IsMoveDownEnabled}" />
+                                    </StackLayout>
+
+                                </Grid>
+                                <CollectionView Grid.Row="1"
+                                                ItemsSource="{Binding TaskConfigurationDto.TaskConfigurationShapeImageDtos}"
+                                                ItemsLayout="HorizontalList"
+                                                HeightRequest="70"
+                                                BackgroundColor="{Binding TaskConfigurationDto.HexBackgroundColor}">
+                                    <CollectionView.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Padding="2" HeightRequest="70" WidthRequest="70" StrokeThickness="0">
+                                                <Border.Triggers>
+                                                    <DataTrigger TargetType="Border"
+                                                     Binding="{Binding IsSolution}"
+                                                     Value="True">
+                                                        <Setter Property="Background" Value="#80FF0000" />
+                                                    </DataTrigger>
+                                                </Border.Triggers>
+                                                <Image Source="{Binding ShapeImageDto.Data, Converter={StaticResource SvgBytesToImageSourceConverter}}"
+                                                     WidthRequest="70" 
+                                                     Aspect="AspectFit"
+                                                     HorizontalOptions="Center" VerticalOptions="Center"/>
+                                            </Border>
+                                        </DataTemplate>
+                                    </CollectionView.ItemTemplate>
+                                </CollectionView>
+                            </Grid>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </StackLayout>
+        </Grid>
+    </ScrollView>
+</view:BasePage>

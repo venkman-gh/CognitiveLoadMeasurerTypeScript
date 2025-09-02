@@ -1,0 +1,323 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+			 xmlns:vm="clr-namespace:CognitiveLoadMeasurer.Presentation.ViewModels.MenuBar"
+			 x:Class="CognitiveLoadMeasurer.Presentation.Views.MenuBar.EyeTrackerSettingsPage"
+			 Title="EyeTracker Settings">
+
+	<ScrollView>
+		<VerticalStackLayout Padding="10" Spacing="15">
+            <Label Text="Change path to Tobii Pro EyeTracker Manager exe ℹ" ToolTipProperties.Text="Only use this if TobiiProEyeTrackerManager.exe is not present in the default location %localappdata%\programs\TobiiProEyeTrackerManager\" HorizontalOptions="Start" />
+
+            <ContentView ControlTemplate="{StaticResource ZuydBorderedTemplate}">
+                <VerticalStackLayout>
+                    <HorizontalStackLayout>
+                        <Label Text="Set path:" />
+                        <Button Text="Set Path" Command="{Binding SetTobiiProEyeTrackerManagerPathCommand}" />
+                        <Label Text="{Binding TobiiProEyeTrackerManagerPath}" />
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+                <!-- Path settings -->
+            </ContentView>
+            <Label Text="Select the visualizations you would like to create." HorizontalOptions="Start" />
+
+            <ContentView ControlTemplate="{StaticResource ZuydBorderedTemplate}">
+                <VerticalStackLayout Padding="10" Spacing="15">
+
+                    <!-- Visualization Instructions -->
+                    <Label Text="You can create these visualizations for all finished tasks on the ExperimentDetailPage or manually select a folder holding the gazedata here." HorizontalOptions="Start"
+						  />
+
+                    <!-- Visualization List -->
+                    <CollectionView ItemsSource="{Binding VisualizationSelectionDtos}">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <HorizontalStackLayout Spacing="10">
+                                    <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" CheckedChanged="CheckBoxVisualization_CheckedChanged" />
+                                    <Label Text="{Binding VisualizationDto.Name}" VerticalOptions="Center" />
+                                </HorizontalStackLayout>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+            </ContentView>
+
+            <Label Text="Create visualizations from folder on disk." HorizontalOptions="Start" />
+
+            <ContentView ControlTemplate="{StaticResource ZuydBorderedTemplate}">
+                <VerticalStackLayout>
+
+                    <HorizontalStackLayout Spacing="10">
+                        <Label Text="Recreate eyemovements file if not present on disk: ℹ" IsVisible="{Binding IsScanpathSelected }" ToolTipProperties.Text="If set to true a new json holding eyemovements will be created. Any existing json with eyemovements will be overwritten " />
+                        <Switch IsVisible="{Binding IsScanpathSelected}" IsToggled="{Binding RecreateFixationsJson}" />
+                    </HorizontalStackLayout>
+                    <!-- Section Toggle -->
+
+                    <HorizontalStackLayout Spacing="10">
+                        <Label Text="Create selected visualizations from folder ℹ" ToolTipProperties.Text="The folder should contain a json with Tobii generated gazedata and a png of the screenshot of the task finished by a participant. Only one gazedata file with screenshot should be present in this folder." />
+                        <Button Text="Select folder with Tobii dataset"
+		 x:Name="BtnMaakVisuals"
+		 Command="{Binding CreateVisualizationsFromJsonCommand}"
+		 ToolTipProperties.Text="This button expects an image and a json with Tobii gazedata" />
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </ContentView>
+
+            <Label Text="Configure Eye Movements for your Tobii Eyetracker ℹ" ToolTipProperties.Text="Make sure you set the configurations that are best for your eyetracker. See UXI.GazeToolkit on Github for more instructions." HorizontalOptions="Start"/>
+
+            <ContentView ControlTemplate="{StaticResource ZuydBorderedTemplate}">
+                <VerticalStackLayout>
+
+                    <!-- Section Toggle -->
+                    <HorizontalStackLayout Spacing="10">
+                        <Label Text="Configure filters for processing gazedata and eye movement classification ℹ" ToolTipProperties.Text="Enable to change the values and press the button to save the settings."/>
+					<Switch IsToggled="{Binding IsConfigureEyeMovementsEnabled}"  />
+                        </HorizontalStackLayout>
+
+                            <!-- CONFIGURATION SECTION -->
+					<Grid IsVisible="{Binding IsConfigureEyeMovementsEnabled}"
+	  ColumnDefinitions="Auto,*, Auto"
+	  RowDefinitions="
+		Auto, Auto, Auto, Auto, Auto,
+		Auto, Auto, Auto, Auto, Auto,
+		Auto, Auto, Auto, Auto, Auto,
+		Auto, Auto, Auto, Auto, Auto,
+						  Auto,Auto"
+	  RowSpacing="10"
+	  ColumnSpacing="10"
+	  Padding="10">
+
+						<!-- Timestamp Format -->
+						<Label Text="Timestamp field: ℹ" Grid.Row="0" Grid.Column="0" ToolTipProperties.Text="The title of the field in your Tobii GazeData json that holds the timestamps. " />
+						<Entry Text="{Binding GazeFilterOptions.TimestampField}" Grid.Row="0" Grid.Column="1"  />
+						<!-- Timestamp Format -->
+						<Label Text="Timestamp Format:" Grid.Row="1" Grid.Column="0" />
+						<Picker SelectedItem="{Binding GazeFilterOptions.TimestampFormat}" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2">
+							<Picker.ItemsSource>
+								<x:Array Type="{x:Type x:String}">
+									<x:String>date</x:String>
+									<x:String>time</x:String>
+									<x:String>ticks:ns</x:String>
+									<x:String>ticks:us</x:String>
+									<x:String>ticks:ms</x:String>
+								</x:Array>
+							</Picker.ItemsSource>
+						</Picker>
+
+
+						<!-- Fill In Gaps -->
+						<Label Text="Fill In Gaps" Grid.Row="2" Grid.Column="0" />
+						<CheckBox IsChecked="{Binding GazeFilterOptions.FillInGaps}" Grid.Row="2" Grid.Column="1" />
+
+						<!-- Max Gap Duration -->
+						<Label Text="Max Gap Duration (ms):" Grid.Row="3" Grid.Column="0" />
+
+						<Slider x:Name="GapSlider"
+							Minimum="10"
+							Maximum="200"
+					        Value="{Binding GazeFilterOptions.MaxGapDurationMs, Mode=TwoWay}"
+							Grid.Row="3"
+							Grid.Column="1" />
+						<Entry Text="{Binding Source={x:Reference GapSlider}, Path=Value, Mode=TwoWay, StringFormat='{}{0:F0}'}"
+						   Grid.Row="3"
+						   Grid.Column="2"
+						   Keyboard="Numeric" IsReadOnly="True"/>
+						<!-- Eye Selection -->
+						<Label Text="Eye Selection:" Grid.Row="4" Grid.Column="0" />
+						<Picker SelectedItem="{Binding GazeFilterOptions.EyeSelection}" Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="2">
+							<Picker.ItemsSource>
+								<x:Array Type="{x:Type x:String}">
+									<x:String>Left</x:String>
+									<x:String>Right</x:String>
+									<x:String>Average</x:String>
+									<x:String>StrictAverage</x:String>
+								</x:Array>
+							</Picker.ItemsSource>
+						</Picker>
+
+
+
+						<!-- Denoise -->
+						<Label Text="Denoise" Grid.Row="5" Grid.Column="0" />
+						<CheckBox IsChecked="{Binding GazeFilterOptions.Denoise}" Grid.Row="5" Grid.Column="1" />
+
+						<!-- Denoise Algorithm -->
+						<Label Text="Denoise Algorithm:" Grid.Row="6" Grid.Column="0" />
+						<Picker SelectedItem="{Binding GazeFilterOptions.DenoiseAlgorithm}" Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="2">
+							<Picker.ItemsSource>
+								<x:Array Type="{x:Type x:String}">
+									<x:String>exponential</x:String>
+									<x:String>moving</x:String>
+								</x:Array>
+							</Picker.ItemsSource>
+						</Picker>
+
+						<!-- Denoise Window Size -->
+						<Label Text="Denoise Window Size:" Grid.Row="7" Grid.Column="0" />
+
+						<Slider x:Name="DenoiseWindowSlider"
+							Minimum="1"
+							Maximum="50"
+                            Value="{Binding GazeFilterOptions.DenoiseWindowSize, Mode=TwoWay}"
+							Grid.Row="7"
+							Grid.Column="1" />
+
+						<Entry Text="{Binding Source={x:Reference DenoiseWindowSlider}, Path=Value, StringFormat='{}{0:F0}'}"
+						   Grid.Row="7"
+						   Grid.Column="2"
+						   IsReadOnly="True" />
+
+
+						<!-- Denoise Alpha -->
+						<Label Text="Denoise Alpha:" Grid.Row="8" Grid.Column="0" />
+
+						<Slider x:Name="DenoiseAlphaSlider"
+							Minimum="0.0"
+							Maximum="1.0"
+                            Value="{Binding GazeFilterOptions.DenoiseAlpha, Mode=TwoWay}"
+							Grid.Row="8"
+							Grid.Column="1" />
+
+						<Entry Text="{Binding Source={x:Reference DenoiseAlphaSlider}, Path=Value, StringFormat='{}{0:0.00}'}"
+						   Grid.Row="8"
+						   Grid.Column="2"
+						   IsReadOnly="True" />
+
+
+						<!-- Frequency -->
+						<Label Text="Frequency" Grid.Row="9" Grid.Column="0" />
+						<CheckBox IsChecked="{Binding GazeFilterOptions.Frequency}" Grid.Row="9" Grid.Column="1" />
+
+						<!-- Frequency Window -->
+						<Label Text="Frequency Window (ms):" Grid.Row="10" Grid.Column="0" />
+
+						<Slider x:Name="FrequencyWindowSlider"
+							Minimum="10"
+							Maximum="2000"
+                            Value="{Binding GazeFilterOptions.FrequencyWindow, Mode=TwoWay}"
+							Grid.Row="10"
+							Grid.Column="1" />
+
+						<Entry Text="{Binding Source={x:Reference FrequencyWindowSlider}, Path=Value, StringFormat='{}{0:F0}'}"
+						   Grid.Row="10"
+						   Grid.Column="2"
+						   IsReadOnly="True" />
+
+
+						<!-- Velocity -->
+						<Label Text="Velocity" Grid.Row="11" Grid.Column="0" />
+						<CheckBox IsChecked="{Binding GazeFilterOptions.Velocity}" Grid.Row="11" Grid.Column="1" />
+
+						<!-- Velocity Data Frequency (Hz) -->
+						<Label Text="Velocity Data Frequency (Hz):" Grid.Row="12" Grid.Column="0" />
+
+						<Slider x:Name="VelocityDataFrequencySlider"
+							Minimum="30"
+							Maximum="300"
+                            Value="{Binding GazeFilterOptions.VelocityDataFrequency, Mode=TwoWay}"
+							Grid.Row="12"
+							Grid.Column="1" />
+
+						<Entry Text="{Binding Source={x:Reference VelocityDataFrequencySlider}, Path=Value, StringFormat='{}{0:F0}'}"
+						   Grid.Row="12"
+						   Grid.Column="2"
+						   IsReadOnly="True" />
+
+
+						<!-- Velocity Window (ms) -->
+						<Label Text="Velocity Window (ms):" Grid.Row="13" Grid.Column="0" />
+
+						<Slider x:Name="VelocityWindowSlider"
+							Minimum="10"
+							Maximum="500"
+                            Value="{Binding GazeFilterOptions.VelocityWindowMs, Mode=TwoWay}"
+							Grid.Row="13"
+							Grid.Column="1" />
+
+						<Entry Text="{Binding Source={x:Reference VelocityWindowSlider}, Path=Value, StringFormat='{}{0:F0}'}"
+						   Grid.Row="13"
+						   Grid.Column="2"
+						   IsReadOnly="True" />
+
+
+						<!-- Classify -->
+						<Label Text="Classify" Grid.Row="14" Grid.Column="0" />
+						<CheckBox IsChecked="{Binding GazeFilterOptions.Classify}" Grid.Row="14" Grid.Column="1" />
+
+						<!-- Velocity Threshold -->
+						<Label Text="Velocity Threshold:" Grid.Row="15" Grid.Column="0" />
+
+						<Slider x:Name="VelocityThresholdSlider"
+							Minimum="5"
+							Maximum="500"
+                            Value="{Binding GazeFilterOptions.VelocityThreshold, Mode=TwoWay}"   
+							Grid.Row="15"
+							Grid.Column="1" />
+
+						<Entry Text="{Binding Source={x:Reference VelocityThresholdSlider}, Path=Value, StringFormat='{}{0:F0}'}"
+						   Grid.Row="15"
+						   Grid.Column="2"
+						   IsReadOnly="True" />
+
+
+						<!-- Merge -->
+						<Label Text="Merge" Grid.Row="16" Grid.Column="0" />
+						<CheckBox IsChecked="{Binding GazeFilterOptions.Merge}" Grid.Row="16" Grid.Column="1" />
+
+						<!-- Merge Max Time (ms) -->
+						<Label Text="Merge Max Time (ms):" Grid.Row="17" Grid.Column="0" />
+
+						<Slider x:Name="MergeMaxTimeSlider"
+							Minimum="10"
+							Maximum="500"
+                            Value="{Binding GazeFilterOptions.MergeMaxTimeMs, Mode=TwoWay}"        
+							Grid.Row="17"
+							Grid.Column="1" />
+
+						<Entry Text="{Binding Source={x:Reference MergeMaxTimeSlider}, Path=Value, StringFormat='{}{0:F0}'}"
+						   Grid.Row="17"
+						   Grid.Column="2"
+						   IsReadOnly="True" />
+
+						<!-- Merge Max Angle (deg) -->
+						<Label Text="Merge Max Angle (deg):" Grid.Row="18" Grid.Column="0" />
+
+                        <Slider x:Name="MergeMaxAngleSlider"
+							Minimum="0.1"
+							Maximum="10"     
+                            Value="{Binding GazeFilterOptions.MergeMaxAngleDeg, Mode=TwoWay}"
+							Grid.Row="18"
+							Grid.Column="1"  />		
+
+                        <Entry Text="{Binding Source={x:Reference MergeMaxAngleSlider}, Path=Value, StringFormat='{}{0:F1}'}"
+							   Grid.Row="18"
+							   Grid.Column="2"
+							   IsReadOnly="True" />
+
+
+						<!-- Discard -->
+						<Label Text="Discard" Grid.Row="19" Grid.Column="0" />
+						<CheckBox IsChecked="{Binding GazeFilterOptions.Discard}" Grid.Row="19" Grid.Column="1" />
+
+						<!-- Discard Min Duration (ms) -->
+						<Label Text="Discard Min Duration (ms):" Grid.Row="20" Grid.Column="0" />
+
+						<Slider x:Name="DiscardMinDurationSlider"
+							Minimum="10"
+							Maximum="500"
+                            Value="{Binding GazeFilterOptions.DiscardMinDurationMs, Mode=TwoWay}"
+							Grid.Row="20"
+							Grid.Column="1" />
+
+						<Entry Text="{Binding Source={x:Reference DiscardMinDurationSlider}, Path=Value, StringFormat='{}{0:F0}'}"
+							   Grid.Row="20"
+							   Grid.Column="2"
+							   IsReadOnly="True" />
+
+					</Grid>
+
+                    <Button Text="Apply Filters" Command="{Binding SetGazeFilterOptionsCommand}" IsEnabled="{Binding IsEnabledApplyFilter}" />
+				</VerticalStackLayout>
+			</ContentView>
+		</VerticalStackLayout>
+	</ScrollView>
+</ContentPage>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<view:BasePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:view="clr-namespace:CognitiveLoadMeasurer.Presentation.Views"
+             xmlns:vm="clr-namespace:CognitiveLoadMeasurer.Presentation.ViewModels"
+             xmlns:controls="clr-namespace:CognitiveLoadMeasurer.Presentation.Controls"
+             x:Class="CognitiveLoadMeasurer.Presentation.Views.EyeTrackerCalibrationPage"
+             Title="EyeTrackerCalibrationPage">
+    <Grid HorizontalOptions="Center">
+        <Grid.WidthRequest>
+            <MultiBinding Converter="{StaticResource PercentageWidthConverter}">
+                <Binding Path="WindowWidth" />
+                <Binding Path="AppWidthPercentage" />
+            </MultiBinding>
+        </Grid.WidthRequest>
+        <VerticalStackLayout>
+
+            <ActivityIndicator 
+            IsVisible="{Binding IsLoading}"
+            IsRunning="{Binding IsLoading}"
+            VerticalOptions="CenterAndExpand" 
+            HorizontalOptions="CenterAndExpand" />
+
+            <controls:EyeTrackerConnectionStatus BindingContext="{Binding EyeTrackerControlPanelViewModel }" />
+            <Label Text="Warning! Tobii EyeTracker Manager location not found."  IsVisible="{Binding EyeTrackerControlPanelViewModel.TobiiEyeTrackerManagerNotFound }" />
+
+            <Button Text="Calibrate" IsEnabled="{Binding EyeTrackerControlPanelViewModel.IsConnected}" Command="{Binding CalibrateEyeTrackerCommand}" HorizontalOptions="Center" VerticalOptions="Center" />
+            <Label Text="{Binding EyeTrackerManagerLocation}"  />
+        </VerticalStackLayout>
+    </Grid>
+</view:BasePage>

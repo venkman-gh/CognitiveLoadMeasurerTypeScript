@@ -1,0 +1,40 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+	  <TargetFramework>net9.0</TargetFramework>
+	  <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Platforms>AnyCPU;x64</Platforms>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Interfaces\**" />
+    <EmbeddedResource Remove="Interfaces\**" />
+    <None Remove="Interfaces\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.2" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="9.0.2" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="Svg.Skia" Version="2.0.0.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CognitiveLoadMeasurer.Domain.Visualizations\CognitiveLoadMeasurer.Domain.Visualizations.csproj" />
+    <ProjectReference Include="..\CognitiveLoadMeasurer.Domain\CognitiveLoadMeasurer.Domain.csproj" />
+    <ProjectReference Include="..\CognitiveLoadMeasurer.UseCases.EyeTrackerAccess\CognitiveLoadMeasurer.UseCases.EyeTrackerAccess.csproj" />
+    <ProjectReference Include="..\CognitiveLoadMeasurer.UseCases.Visualizations\CognitiveLoadMeasurer.UseCases.Visualizations.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Update="Services\Interfaces\IScreenshotHelper.cs">
+      <ExcludeFromCurrentConfiguration>true</ExcludeFromCurrentConfiguration>
+    </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="UseCases\TaskConfigurationPreviewPage\Interfaces\" />
+  </ItemGroup>
+
+</Project>

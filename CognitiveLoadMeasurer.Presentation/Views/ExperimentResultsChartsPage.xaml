@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<view:BasePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.Maui;assembly=LiveChartsCore.SkiaSharpView.Maui"
+             xmlns:view="clr-namespace:CognitiveLoadMeasurer.Presentation.Views"
+             xmlns:controls="clr-namespace:CognitiveLoadMeasurer.Presentation.Controls"
+             x:Class="CognitiveLoadMeasurer.Presentation.Views.ExperimentResultsChartsPage"
+             Title="📊 Charts">
+    <ScrollView>
+        <Grid HorizontalOptions="Center">
+            <Grid.WidthRequest>
+                <MultiBinding Converter="{StaticResource PercentageWidthConverter}">
+                    <Binding Path="WindowWidth" />
+                    <Binding Path="AppWidthPercentage" />
+                </MultiBinding>
+            </Grid.WidthRequest>
+            <VerticalStackLayout x:Name="Charts">
+                <controls:ScatterChartWithLegendView
+                    Title="{Binding Title}"
+                    Series="{Binding ScatterSeriesCollection}"
+                    XAxis="{Binding XAxis}"
+                    YAxis="{Binding YAxis}"
+                    CorrelationLabel="{Binding CorrelationLabel}" />
+
+                <Button Text="Export all charts" Clicked="OnExportChartsClicked" IsEnabled="{Binding IsEnabledSave}" />
+
+                <BoxView Margin="10" HeightRequest="2" Color="Black" HorizontalOptions="Fill" />
+                <Label Text="Histograms" />
+                <CollectionView ItemsSource="{Binding AllHistograms}">
+                    <CollectionView.ItemsLayout>
+                        <GridItemsLayout Orientation="Vertical" Span="3" />
+                    </CollectionView.ItemsLayout>
+
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <VerticalStackLayout Padding="10">
+                                <controls:HistogramChartView
+                                    ChartLabel="{Binding TaskLabel}"
+                                    Series="{Binding Series}"
+                                    XAxis="{Binding XAxis}"
+                                    YAxis="{Binding YAxis}" />
+
+                            </VerticalStackLayout>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+            </VerticalStackLayout>
+        </Grid>
+    </ScrollView>
+
+</view:BasePage>

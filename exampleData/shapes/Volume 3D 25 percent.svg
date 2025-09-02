@@ -1,0 +1,10 @@
+<svg width="400" height="250" xmlns="http://www.w3.org/2000/svg">
+  <g transform="translate(143.75,93.75) scale(0.25)">
+    <!-- Top face (lightest) -->
+    <polygon points="100,100 300,100 350,50 150,50" fill="#ffcccc" stroke="black" stroke-width="1"/>
+    <!-- Right face (lighter than front but darker than top) -->
+    <polygon points="300,200 300,100 350,50 350,150" fill="#ff9999" stroke="black" stroke-width="1"/>
+    <!-- Front face (darkest) -->
+    <polygon points="100,200 300,200 300,100 100,100" fill="#990000" stroke="black" stroke-width="1"/>
+  </g>
+</svg>

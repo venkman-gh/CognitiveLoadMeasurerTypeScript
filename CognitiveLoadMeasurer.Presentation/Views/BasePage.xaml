@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:view="clr-namespace:CognitiveLoadMeasurer.Presentation.Views"
+             xmlns:vm="clr-namespace:CognitiveLoadMeasurer.Presentation.ViewModels"
+             x:Class="CognitiveLoadMeasurer.Presentation.Views.BasePage"
+             Title="BasePage">
+    <ContentPage.MenuBarItems>
+        <MenuBarItem Text="File">
+            <MenuFlyoutSubItem Text="Settings">
+                <MenuFlyoutItem Text="General" x:Name="MenuBarGoToSettingsPage" Clicked="MenuBarGoToSettingsPage_Clicked" />
+                <MenuFlyoutItem Text="Emotiv Settings" x:Name="MenuBarGoToEmotivSettings" Clicked="MenuBarGoToEmotivSettings_Clicked" />
+                <MenuFlyoutItem Text="EyeTracker Settings" x:Name="MenuBarGoToEyeTrackerSettings" Clicked="MenuBarGoToEyeTrackerSettings_Clicked" />
+            </MenuFlyoutSubItem>
+        </MenuBarItem>
+    </ContentPage.MenuBarItems>
+
+    <ContentPage.Content>
+        <!-- Placeholder for derived page content -->
+        <ContentView x:Name="BaseContent"/>
+    </ContentPage.Content>
+</ContentPage>

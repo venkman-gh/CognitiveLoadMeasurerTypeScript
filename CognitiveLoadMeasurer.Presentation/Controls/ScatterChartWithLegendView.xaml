@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<controls:BaseChartView
+    x:Class="CognitiveLoadMeasurer.Presentation.Controls.ScatterChartWithLegendView"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:CognitiveLoadMeasurer.Presentation.Controls"
+    xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.Maui;assembly=LiveChartsCore.SkiaSharpView.Maui"
+    BackgroundColor="White" x:Name="ScatterChartView">
+
+    <VerticalStackLayout Padding="10" Spacing="10">
+        <Label Text="{Binding Title, Source={x:Reference ScatterChartView}}"
+               FontAttributes="Bold"
+               FontSize="20"
+               HorizontalOptions="Center" />
+
+        <Grid RowDefinitions="Auto, *"
+              ColumnDefinitions="Auto, *, Auto"
+              Padding="20"
+              BackgroundColor="White">
+
+            <!-- X-axis title -->
+            <Label Grid.Row="0" Grid.Column="1"
+                   Text="Duration (s)"
+                   HorizontalOptions="Center"
+                   FontAttributes="Bold"
+                   Margin="0,0,0,10" />
+
+            <!-- Y-axis title -->
+            <Label Grid.Row="1" Grid.Column="0"
+                   Text="Complexity Score"
+                   Rotation="270"
+                   VerticalOptions="Center"
+                   HorizontalOptions="Center"
+                   FontAttributes="Bold"
+                   Margin="0,0,10,0" />
+
+            <!-- Chart -->
+            <lvc:CartesianChart Grid.Row="1" Grid.Column="1"
+                                HeightRequest="300"
+                                Series="{Binding Series, Source={x:Reference ScatterChartView}}"
+                                XAxes="{Binding XAxis, Source={x:Reference ScatterChartView}}"
+                                YAxes="{Binding YAxis, Source={x:Reference ScatterChartView}}" />
+
+            <!-- Legend -->
+            <Border Grid.Row="1" Grid.Column="2"
+                    BackgroundColor="White"
+                    Stroke="LightGray"
+                    Padding="10"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 6"
+                    Margin="10,0,0,0"
+                    VerticalOptions="Center">
+
+                <VerticalStackLayout Spacing="5">
+                    <Label Text="Legend" FontAttributes="Bold" FontSize="14" />
+
+                    <HorizontalStackLayout Spacing="8">
+                        <BoxView WidthRequest="14" HeightRequest="14" Color="Green" />
+                        <Label Text="1 click – Solved immediately" FontSize="12" />
+                    </HorizontalStackLayout>
+
+                    <HorizontalStackLayout Spacing="8">
+                        <BoxView WidthRequest="14" HeightRequest="14" Color="Orange" />
+                        <Label Text="2 clicks – Minor confusion" FontSize="12" />
+                    </HorizontalStackLayout>
+
+                    <HorizontalStackLayout Spacing="8">
+                        <BoxView WidthRequest="14" HeightRequest="14" Color="Red" />
+                        <Label Text=">2 clicks – Multiple mistakes" FontSize="12" />
+                    </HorizontalStackLayout>
+
+                    <BoxView HeightRequest="10" />
+
+                    <Label Text="{Binding CorrelationLabel, Source={x:Reference ScatterChartView}}" FontAttributes="Italic" FontSize="11" />
+                    <Label Text="r: correlation strength (closer to ±1 = stronger)" FontSize="10" TextColor="Gray" />
+                    <Label Text="p: significance (lower = more reliable correlation)" FontSize="10" TextColor="Gray" />
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+    </VerticalStackLayout>
+</controls:BaseChartView>

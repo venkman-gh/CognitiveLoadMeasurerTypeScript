@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="CognitiveLoadMeasurer.Presentation.Views.ParticipantTaskPage"
+             xmlns:toolkit="clr-namespace:CommunityToolkit.Maui.Behaviors;assembly=CommunityToolkit.Maui"
+             xmlns:vm="clr-namespace:CognitiveLoadMeasurer.Presentation.ViewModels"
+             BackgroundColor="{Binding TaskConfigurationDto.HexBackgroundColor}"
+             Shell.NavBarIsVisible="False">
+
+    <AbsoluteLayout>
+
+        <!-- Full-Screen Loading Animation -->
+        <Grid AbsoluteLayout.LayoutFlags="All"
+          AbsoluteLayout.LayoutBounds="0,0,1,1"
+          BackgroundColor="Black"
+          Opacity="0.6"
+          IsVisible="{Binding IsLoading}"
+          InputTransparent="True">
+            <ActivityIndicator IsRunning="{Binding IsLoading}" 
+                           Color="White" 
+                           VerticalOptions="Center"
+                           HorizontalOptions="Center"
+                           WidthRequest="100"
+                           HeightRequest="100"/>
+        </Grid>
+
+        <!-- User Message and Start Button -->
+        <Grid AbsoluteLayout.LayoutFlags="All"
+          AbsoluteLayout.LayoutBounds="0,0,1,1"
+          IsVisible="{Binding IsIntroVisible}">
+
+            <Grid VerticalOptions="FillAndExpand" HorizontalOptions="FillAndExpand"
+              RowDefinitions="Auto,*,Auto"
+              Padding="30">
+
+                <!-- Task Instructions (Multi-line Description) -->
+                <Label Grid.Row="0"
+                   Text="{Binding TaskConfigurationDto.Description}" 
+                   FontSize="Large" 
+                   TextColor="Black"
+                   HorizontalTextAlignment="Center"
+                   VerticalTextAlignment="Center"
+                   Padding="20"
+                   LineBreakMode="WordWrap"/>
+
+                <!-- Red Circle (Start Button) - Always Centered -->
+                <Border Grid.Row="1"
+                    StrokeThickness="4"
+                        Stroke="Black"
+                    Background="Red"
+                    WidthRequest="50"
+                    HeightRequest="50"
+                    StrokeShape="RoundRectangle 25"
+                    HorizontalOptions="Center"
+                    VerticalOptions="Center"
+                    InputTransparent="False"
+                    x:Name="CenterCircle">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="TapGestureRecognizer_Tapped"/>
+                    </Border.GestureRecognizers>
+                </Border>
+
+                <Label Grid.Row="2"
+                   Text="{Binding Message}" 
+                   TextColor="Black" 
+                   FontSize="Large"
+                   HorizontalTextAlignment="Center"/>
+            </Grid>
+        </Grid>
+
+        <!-- The Main Grid (Initially Hidden) -->
+        <ScrollView AbsoluteLayout.LayoutFlags="All" 
+                AbsoluteLayout.LayoutBounds="0,0,1,1"
+                TranslationX="{Binding GridTranslationX, Mode=TwoWay}"
+                x:Name="MainGridScrollView">
+
+            <VerticalStackLayout>
+                <Label Text="{Binding Message}" 
+                   TextColor="Red" 
+                   FontSize="Large" 
+                   IsVisible="{Binding IsVisibleLabel}"
+                   />
+
+                <Grid x:Name="ImagesGrid" HorizontalOptions="Center" VerticalOptions="Center">
+                    <ContentView Content="{Binding GeneratedGrid}" />
+                </Grid>
+            </VerticalStackLayout>
+        </ScrollView>
+
+    </AbsoluteLayout>
+</ContentPage>

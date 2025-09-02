@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<view:BasePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="CognitiveLoadMeasurer.Presentation.Views.StartPage"
+             xmlns:view="clr-namespace:CognitiveLoadMeasurer.Presentation.Views"
+             Title="Welcome!" >
+    <ScrollView>
+        <Grid>
+            <Grid.WidthRequest>
+                <MultiBinding Converter="{StaticResource PercentageWidthConverter}">
+                    <Binding Path="WindowWidth" />
+                    <Binding Path="AppWidthPercentage" />
+                </MultiBinding>
+            </Grid.WidthRequest>
+            <StackLayout>
+                <Image Source="cognitiveloadmeasurerappicon.png" WidthRequest="300" HorizontalOptions="Center"/>
+
+                <Border Style="{StaticResource ItemBorderStyle}">
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="*,*,*">
+                        <Label Text="Manage shapes"  Grid.Column="0" Grid.Row="0"/>
+                        <Label Text="Manage Researchers" Grid.Column="1" Grid.Row="0"  />
+                        <Border StrokeThickness="0" BackgroundColor="Transparent" Grid.Column="0" Grid.Row="1">
+                            <Image Source="shape.png" WidthRequest="100" >
+                                <Image.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnShapeTapped_shape" CommandParameter="{Binding .}" />
+                                </Image.GestureRecognizers>
+                            </Image>
+                        </Border>
+                        <Border StrokeThickness="0" BackgroundColor="Transparent" Grid.Column="1" Grid.Row="1">
+
+                            <Image Source="person.png" WidthRequest="100" >
+                                <Image.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnShapeTapped_person" CommandParameter="{Binding .}" />
+                                </Image.GestureRecognizers>
+                            </Image>
+                        </Border>
+
+                    </Grid>
+                </Border>
+
+            </StackLayout>
+        </Grid>
+
+    </ScrollView>
+</view:BasePage>

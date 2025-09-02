@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:emotiv="clr-namespace:CognitiveLoadMeasurer.Domain.Models.Emotiv;assembly=CognitiveLoadMeasurer.Domain"
+             xmlns:vm="clr-namespace:CognitiveLoadMeasurer.Presentation.ViewModels.MenuBar"
+             xmlns:controls="clr-namespace:CognitiveLoadMeasurer.Presentation.Controls"
+             x:Class="CognitiveLoadMeasurer.Presentation.Views.MenuBar.EmotivSettingsPage"
+             Title="EmotivSettingsPage">
+    <ScrollView Orientation="Horizontal">
+
+        <VerticalStackLayout Padding="20" Spacing="20" HorizontalOptions="Center" VerticalOptions="Center">
+            <ContentView ControlTemplate="{StaticResource ZuydBorderedTemplate}">
+                <VerticalStackLayout>
+                    <Label Text="Cortex App Client ID" FontSize="16" />
+                    <Entry Text="{Binding EmotivControlPanelVM.AppClientId}" Placeholder="Enter Client ID" IsPassword="True" />
+
+                    <Label Text="Cortex App Client Secret" FontSize="16" />
+                    <Entry Text="{Binding EmotivControlPanelVM.AppClientSecret}" Placeholder="Enter Client Secret" IsPassword="True" />
+                </VerticalStackLayout>
+            </ContentView>
+            <ContentView ControlTemplate="{StaticResource ZuydBorderedTemplate}">
+                    <VerticalStackLayout>
+                        <Label Text="Use Emotiv Headset ℹ" FontSize="18" HorizontalOptions="Center" ToolTipProperties.Text="If enabled but no Emotiv headband is connected, a time-out will occur befor a task can be started. Disabling this makes sure the app does not wait for a Emotiv headband to connect." />
+                <Switch IsToggled="{Binding EmotivControlPanelVM.UseHeadset}" HorizontalOptions="Center" />
+                <controls:EmotivConnectionStatus BindingContext="{Binding EmotivControlPanelVM}" />
+                </VerticalStackLayout>
+            </ContentView>
+            
+            
+            <ContentView ControlTemplate="{StaticResource ZuydBorderedTemplate}">
+<VerticalStackLayout>
+                <Label Text="Select Streams to Record:" FontSize="18" HorizontalOptions="Center" />
+
+                <CollectionView ItemsSource="{Binding EmotivControlPanelVM.StreamOptions}"
+                        ItemsLayout="HorizontalList"
+                        HorizontalOptions="Center"
+                        HeightRequest="100">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <VerticalStackLayout WidthRequest="120"
+                         HeightRequest="100"
+                         Spacing="5"
+                         HorizontalOptions="Center"
+                         VerticalOptions="Center">
+                                <!-- Checkbox stays at top -->
+                                <CheckBox IsChecked="{Binding IsSelected}"
+                            CheckedChanged="CheckBox_CheckedChanged"  HorizontalOptions="Center" />
+
+                                <!-- Label bottom-aligned -->
+                                <Grid HeightRequest="50" VerticalOptions="End">
+                                    <Label Text="{Binding Name}"
+                           FontSize="14"
+                           HorizontalTextAlignment="Center"
+                           VerticalTextAlignment="End"
+                           HorizontalOptions="Fill"
+                           VerticalOptions="FillAndExpand"
+                           LineBreakMode="WordWrap"
+                           MaxLines="2" />
+                                </Grid>
+                            </VerticalStackLayout>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+                </VerticalStackLayout>
+            </ContentView>
+            <ContentView ControlTemplate="{StaticResource ZuydBorderedTemplate}">
+                <HorizontalStackLayout>
+                    <Label Text="Emotiv timestamps are recorded in: ℹ" HorizontalOptions="Center" ToolTipProperties.Text="Pick the timestamp format a Emotiv recording should be stored in. Be default miliseconds is chosen. Powerbands are recorded in a time window where each recorded data moves a few ms ahead in time. The Emotiv software determines what recorded timestamp fall within a specific window, meaning multiple lines can have the same timestamp (but still differ in time by ms)" />
+                    <Picker 
+                      Title="Timestamp Format"
+                      ItemsSource="{Binding EmotivControlPanelVM.AvailableTimestampFormats}" 
+                      SelectedItem="{Binding EmotivControlPanelVM.TimestampFormat, Mode=TwoWay}"
+                    HorizontalOptions="Center"/>
+                </HorizontalStackLayout>
+            </ContentView>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
+
+
+
+

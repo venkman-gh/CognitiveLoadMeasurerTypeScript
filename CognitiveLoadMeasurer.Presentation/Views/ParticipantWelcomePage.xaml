@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:CognitiveLoadMeasurer.Presentation.Controls"
+             x:Class="CognitiveLoadMeasurer.Presentation.Views.ParticipantWelcomePage"
+             xmlns:vm="clr-namespace:CognitiveLoadMeasurer.Presentation.ViewModels"
+             Title="{Binding PageTitle}">
+        <AbsoluteLayout>
+            <VerticalStackLayout AbsoluteLayout.LayoutBounds="0, 0, 1, 150" 
+                             AbsoluteLayout.LayoutFlags="All" 
+                             Padding="10">
+                <Border Style="{StaticResource ItemBorderStyle}">
+                    <Grid ColumnDefinitions="*,*,*,*" RowDefinitions="*,*,*,*,*">
+                        <Label Text="Participant name" Grid.Column="0" Grid.Row="0" />
+                        <Entry Text="{Binding ParticipantDto.Name}" Placeholder="Name" IsReadOnly="True" Grid.Column="1" Grid.Row="0"/>
+                        <controls:EmotivConnectionStatus 
+                        BindingContext="{Binding EmotivControlPanelVM}" 
+                        Grid.Column="2"
+                        Grid.Row="0" />
+                        <controls:EyeTrackerConnectionStatus BindingContext="{Binding EyeTrackerControlPanelVM }" Grid.Column="3" />
+
+                    </Grid>
+                </Border>
+
+
+                <ActivityIndicator 
+            IsVisible="{Binding IsLoading}"
+            IsRunning="{Binding IsLoading}"
+            VerticalOptions="CenterAndExpand" 
+            HorizontalOptions="CenterAndExpand" />
+                <Label Text="{Binding Message}" TextColor="Red" FontSize="Large" IsVisible="{Binding IsVisible}" HorizontalTextAlignment="Center" />
+                <Button Text="Return to main Experiment" Command="{Binding ReturnToExperimentCommand}" IsVisible="{Binding AllTasksCompleted}" />
+
+            </VerticalStackLayout>
+
+            <Border x:Name="CenterCircle"
+        IsVisible="{Binding IsVisibleCircle}"
+        IsEnabled="{Binding IsEnabledCircle}"
+        StrokeThickness="4"
+        Stroke="Black"
+        Background="Red"
+        WidthRequest="50"
+        HeightRequest="50"
+        StrokeShape="RoundRectangle 25"
+        AbsoluteLayout.LayoutBounds="0.5, 0.5, 50, 50"
+        AbsoluteLayout.LayoutFlags="PositionProportional">
+
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="TapGestureRecognizer_Tapped"/>
+                </Border.GestureRecognizers>
+            </Border>
+    </AbsoluteLayout>
+</ContentPage>

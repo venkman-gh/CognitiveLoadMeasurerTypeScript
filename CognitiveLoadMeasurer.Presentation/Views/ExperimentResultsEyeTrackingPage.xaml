@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<view:BasePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:CognitiveLoadMeasurer.Presentation.ViewModels"
+             xmlns:view="clr-namespace:CognitiveLoadMeasurer.Presentation.Views"
+             x:Class="CognitiveLoadMeasurer.Presentation.Views.ExperimentResultsEyeTrackingPage"
+             Title="👀	EyeTracking">
+    <ScrollView>
+        <Grid HorizontalOptions="Center">
+            <Grid.WidthRequest>
+                <MultiBinding Converter="{StaticResource PercentageWidthConverter}">
+                    <Binding Path="WindowWidth" />
+                    <Binding Path="AppWidthPercentage" />
+                </MultiBinding>
+            </Grid.WidthRequest>
+
+            <VerticalStackLayout>
+                <Grid Padding="20"
+    RowDefinitions="Auto,Auto"
+    VerticalOptions="End"
+    Margin="0,20">
+
+                    <Label Grid.Row="0"
+         Text="{Binding ProgressMessage}"
+         FontSize="16"
+         HorizontalOptions="Center"
+         HorizontalTextAlignment="Center"
+         Margin="0,0,0,10" />
+
+                    <ProgressBar Grid.Row="1"
+               Progress="{Binding ProgressPercentage}"
+               HeightRequest="6"
+               HorizontalOptions="FillAndExpand" />
+                </Grid>
+
+                <ContentView ControlTemplate="{StaticResource ZuydBorderedTemplate}">
+                    <VerticalStackLayout Padding="10" Spacing="15">
+
+                        <!-- Visualization Instructions -->
+                        <Label Text="Select the visualizations to create for all finished tasks in this experiment." HorizontalOptions="Start"
+				  />
+
+                        <!-- Visualization List -->
+                        <CollectionView ItemsSource="{Binding VisualizationSelectionDtos}">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate>
+                                    <HorizontalStackLayout Spacing="10">
+                                        <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" CheckedChanged="CheckBoxVisualization_CheckedChanged" />
+                                        <Label Text="{Binding VisualizationDto.Name}" VerticalOptions="Center" />
+                                    </HorizontalStackLayout>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </VerticalStackLayout>
+                </ContentView>
+                <HorizontalStackLayout>
+                    <Label Text="Create aggregated Gaussian Heatmap  ℹ" ToolTipProperties.Text="This will create one gaussian heatmap visualization per task based on the data of all participants. Warning: this will take some time to calculate." />
+                    <Switch IsToggled="{Binding IsToggledCreateAggregatedHeatMap}"/>
+                </HorizontalStackLayout>
+                <Button Text="Create" IsEnabled="{Binding IsEnabledCreateVisualizations}" Command="{Binding GenerateVisualizationsCommand}" Grid.Column="4" Grid.Row="1"/>
+
+            </VerticalStackLayout>
+        </Grid>
+    </ScrollView>
+  
+</view:BasePage>
