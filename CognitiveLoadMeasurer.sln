@@ -35,6 +35,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CognitiveLoadMeasurer.UseCa
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CognitiveLoadMeasurer.UseCases.Visualizations", "CognitiveLoadMeasurer.UseCases.Visualizations\CognitiveLoadMeasurer.UseCases.Visualizations.csproj", "{E4866530-7643-425E-AA1D-645BEDF256B1}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CognitiveLoadMeasurer.Presentation.Tests", "CognitiveLoadMeasurer.Presentation.Tests\CognitiveLoadMeasurer.Presentation.Tests.csproj", "{04662824-4A40-4B49-A641-686F77E09A75}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -141,6 +145,18 @@ Global
 		{E4866530-7643-425E-AA1D-645BEDF256B1}.Release|arm64.Build.0 = Release|Any CPU
 		{E4866530-7643-425E-AA1D-645BEDF256B1}.Release|x64.ActiveCfg = Release|x64
 		{E4866530-7643-425E-AA1D-645BEDF256B1}.Release|x64.Build.0 = Release|x64
+		{04662824-4A40-4B49-A641-686F77E09A75}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{04662824-4A40-4B49-A641-686F77E09A75}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{04662824-4A40-4B49-A641-686F77E09A75}.Debug|arm64.ActiveCfg = Debug|Any CPU
+		{04662824-4A40-4B49-A641-686F77E09A75}.Debug|arm64.Build.0 = Debug|Any CPU
+		{04662824-4A40-4B49-A641-686F77E09A75}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{04662824-4A40-4B49-A641-686F77E09A75}.Debug|x64.Build.0 = Debug|Any CPU
+		{04662824-4A40-4B49-A641-686F77E09A75}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{04662824-4A40-4B49-A641-686F77E09A75}.Release|Any CPU.Build.0 = Release|Any CPU
+		{04662824-4A40-4B49-A641-686F77E09A75}.Release|arm64.ActiveCfg = Release|Any CPU
+		{04662824-4A40-4B49-A641-686F77E09A75}.Release|arm64.Build.0 = Release|Any CPU
+		{04662824-4A40-4B49-A641-686F77E09A75}.Release|x64.ActiveCfg = Release|Any CPU
+		{04662824-4A40-4B49-A641-686F77E09A75}.Release|x64.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -155,6 +171,7 @@ Global
 		{FFDC0F4E-606E-4C96-865C-7ADB214CB90A} = {71D06C23-29C0-4678-B5EA-94A952BDD571}
 		{1BC8FC2D-231C-40AF-AB4F-A497E0A1A041} = {71D06C23-29C0-4678-B5EA-94A952BDD571}
 		{E4866530-7643-425E-AA1D-645BEDF256B1} = {71D06C23-29C0-4678-B5EA-94A952BDD571}
+		{04662824-4A40-4B49-A641-686F77E09A75} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {7E77FD29-EDF8-4F58-B811-0174CE56B8BC}
