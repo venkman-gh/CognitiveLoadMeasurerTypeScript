@@ -366,3 +366,4 @@ FodyWeavers.xsd
 # Allow local NuGet SDK packages to be committed
 !local-nuget-uxi.gazetoolkit/
 !local-nuget-uxi.gazetoolkit/*.nupkg
+CognitiveLoadMeasurer.Presentation.lnk
