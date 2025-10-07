@@ -5,20 +5,22 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { 
-  Users, 
-  Shapes, 
-  FlaskConical, 
-  CheckSquare, 
-  Menu,
-  X
+import {
+    Users,
+    Shapes,
+    FlaskConical,
+    CheckSquare,
+    Menu,
+    X,
+    Home
 } from 'lucide-react';
 
 const navigation = [
-  { name: 'Researchers', href: '/researchers', icon: Users },
-  { name: 'Shapes', href: '/shapes', icon: Shapes },
-  { name: 'Experiments', href: '/experiments', icon: FlaskConical },
-  { name: 'Tasks', href: '/tasks', icon: CheckSquare },
+    {name: 'Dashboard', href: '/', icon: Home},
+    {name: 'Researchers', href: '/researchers', icon: Users},
+    {name: 'Shapes', href: '/shapes', icon: Shapes},
+    {name: 'Experiments', href: '/experiments', icon: FlaskConical},
+    {name: 'Tasks', href: '/tasks', icon: CheckSquare},
 ];
 
 interface SidebarProps {
