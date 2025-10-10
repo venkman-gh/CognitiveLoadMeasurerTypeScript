@@ -1,12 +1,25 @@
-appId: "example"
-productName: "Cognitive Load Measurer"
-copyright: "Copyright (c) 2025 Koole Cikkers"
+appId: 'com.example.cognitive-load-measurer'
+productName: 'CognitiveLoadMeasurer'
+directories:
+  output: 'release'
+files:
+  - 'electron/**/*'
+  - '.next/static/**/*'
+  - 'public/**/*'
+  - '!node_modules'
+  - '!src'
+  - '!*.log'
+extraResources:
+  - from: '.next/static'
+    to: '.next/static'
+  - from: 'public'
+    to: 'public'
 win:
-  target: ["dir", "portable", "zip"]
-  icon: "resources/icon.ico"
+  target: ['dir', 'nsis']
+  icon: 'resources/icon.ico'
 linux:
-  target: ["dir", "appimage", "zip"]
-  icon: "resources/icon.png"
+  target: ['dir', 'appimage', 'zip']
+  icon: 'resources/icon.png'
 mac:
-  target: ["dir", "dmg", "zip"]
-  icon: "resources/icon.icns"
+  target: ['dir', 'dmg', 'zip']
+  icon: 'resources/icon.icns'

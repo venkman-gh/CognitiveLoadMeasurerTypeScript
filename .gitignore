@@ -368,3 +368,4 @@ FodyWeavers.xsd
 !local-nuget-uxi.gazetoolkit/*.nupkg
 
 CognitiveLoadMeasurer.Presentation.lnk
+/VERSION2/dist

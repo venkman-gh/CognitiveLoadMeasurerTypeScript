@@ -1,12 +1,17 @@
 {
   "name": "cognitive-load-measurer",
+  "description": "Cognitive Load Measurer app",
+  "author": "Koole Cikkers",
   "main": "electron/main.ts",
+  "type": "module",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev -p 4000",
     "electron": "concurrently -n \"NEXT,ELECTRON\" -c \"yellow,blue\" --kill-others \"next dev -p 4000\" \"electron .\"",
-    "build": "next build --turbopack && electron-builder",
+    "build": "next build --turbopack",
+    "electron-pack": "npm run build && electron-builder",
+    "electron-test": "electron .",
     "start": "next start",
     "lint": "eslint"
   },
