@@ -1,0 +1,961 @@
+{
+  "id": "00000000-0000-0000-0000-000000000000",
+  "prevId": "",
+  "version": "6",
+  "dialect": "sqlite",
+  "tables": {
+    "Participants": {
+      "name": "Participants",
+      "columns": {
+        "Id": {
+          "autoincrement": false,
+          "name": "Id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "Name": {
+          "autoincrement": false,
+          "name": "Name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "CreatedAt": {
+          "autoincrement": false,
+          "name": "CreatedAt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "UpdateAt": {
+          "autoincrement": false,
+          "name": "UpdateAt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "compositePrimaryKeys": {},
+      "indexes": {},
+      "foreignKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "Researchers": {
+      "name": "Researchers",
+      "columns": {
+        "Id": {
+          "autoincrement": false,
+          "name": "Id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "FirstName": {
+          "autoincrement": false,
+          "name": "FirstName",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "LastName": {
+          "autoincrement": false,
+          "name": "LastName",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "CreatedAt": {
+          "autoincrement": false,
+          "name": "CreatedAt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "UpdateAt": {
+          "autoincrement": false,
+          "name": "UpdateAt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "compositePrimaryKeys": {},
+      "indexes": {},
+      "foreignKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "ShapeImages": {
+      "name": "ShapeImages",
+      "columns": {
+        "Id": {
+          "autoincrement": false,
+          "name": "Id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "FileName": {
+          "autoincrement": false,
+          "name": "FileName",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "FileExtension": {
+          "autoincrement": false,
+          "name": "FileExtension",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "Data": {
+          "autoincrement": false,
+          "name": "Data",
+          "type": "blob",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "CreatedAt": {
+          "autoincrement": false,
+          "name": "CreatedAt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "UpdateAt": {
+          "autoincrement": false,
+          "name": "UpdateAt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "compositePrimaryKeys": {},
+      "indexes": {},
+      "foreignKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "Visualizations": {
+      "name": "Visualizations",
+      "columns": {
+        "Id": {
+          "autoincrement": false,
+          "name": "Id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "Name": {
+          "autoincrement": false,
+          "name": "Name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "Description": {
+          "autoincrement": false,
+          "name": "Description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "VisualizationType": {
+          "autoincrement": false,
+          "name": "VisualizationType",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "CreatedAt": {
+          "autoincrement": false,
+          "name": "CreatedAt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "UpdateAt": {
+          "autoincrement": false,
+          "name": "UpdateAt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "compositePrimaryKeys": {},
+      "indexes": {},
+      "foreignKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "Experiments": {
+      "name": "Experiments",
+      "columns": {
+        "Id": {
+          "autoincrement": false,
+          "name": "Id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "Title": {
+          "autoincrement": false,
+          "name": "Title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "Description": {
+          "autoincrement": false,
+          "name": "Description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "DebriefingDescription": {
+          "autoincrement": false,
+          "name": "DebriefingDescription",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "CreatedBy": {
+          "autoincrement": false,
+          "name": "CreatedBy",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "IsCompleted": {
+          "autoincrement": false,
+          "name": "IsCompleted",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "RandomizeTasks": {
+          "autoincrement": false,
+          "name": "RandomizeTasks",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "GridComplexityBaselineSize": {
+          "autoincrement": false,
+          "name": "GridComplexityBaselineSize",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "CreatedAt": {
+          "autoincrement": false,
+          "name": "CreatedAt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "UpdateAt": {
+          "autoincrement": false,
+          "name": "UpdateAt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "compositePrimaryKeys": {},
+      "indexes": {
+        "IX_Experiments_CreatedBy": {
+          "name": "IX_Experiments_CreatedBy",
+          "columns": [
+            "CreatedBy"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "Experiments_CreatedBy_Researchers_Id_fk": {
+          "name": "Experiments_CreatedBy_Researchers_Id_fk",
+          "tableFrom": "Experiments",
+          "tableTo": "Researchers",
+          "columnsFrom": [
+            "CreatedBy"
+          ],
+          "columnsTo": [
+            "Id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "Tasks": {
+      "name": "Tasks",
+      "columns": {
+        "Id": {
+          "autoincrement": false,
+          "name": "Id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "Nr": {
+          "autoincrement": false,
+          "name": "Nr",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "Description": {
+          "autoincrement": false,
+          "name": "Description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "HexBackgroundColor": {
+          "autoincrement": false,
+          "name": "HexBackgroundColor",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "Rows": {
+          "autoincrement": false,
+          "name": "Rows",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "Columns": {
+          "autoincrement": false,
+          "name": "Columns",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "SolutionRow": {
+          "autoincrement": false,
+          "name": "SolutionRow",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "SolutionColumn": {
+          "autoincrement": false,
+          "name": "SolutionColumn",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "GridComplexityBaselineSize": {
+          "autoincrement": false,
+          "name": "GridComplexityBaselineSize",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "MunznerRankingCsv": {
+          "autoincrement": false,
+          "name": "MunznerRankingCsv",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "SolutionShapeImageId": {
+          "autoincrement": false,
+          "name": "SolutionShapeImageId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "EnableAnimation": {
+          "autoincrement": false,
+          "name": "EnableAnimation",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ComplexityScore": {
+          "autoincrement": false,
+          "name": "ComplexityScore",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "CreatedAt": {
+          "autoincrement": false,
+          "name": "CreatedAt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "UpdateAt": {
+          "autoincrement": false,
+          "name": "UpdateAt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "compositePrimaryKeys": {},
+      "indexes": {
+        "IX_Tasks_SolutionShapeImageId": {
+          "name": "IX_Tasks_SolutionShapeImageId",
+          "columns": [
+            "SolutionShapeImageId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "Tasks_SolutionShapeImageId_ShapeImages_Id_fk": {
+          "name": "Tasks_SolutionShapeImageId_ShapeImages_Id_fk",
+          "tableFrom": "Tasks",
+          "tableTo": "ShapeImages",
+          "columnsFrom": [
+            "SolutionShapeImageId"
+          ],
+          "columnsTo": [
+            "Id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "ParticipantExperiments": {
+      "name": "ParticipantExperiments",
+      "columns": {
+        "Id": {
+          "autoincrement": false,
+          "name": "Id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "ParticipantId": {
+          "autoincrement": false,
+          "name": "ParticipantId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ExperimentId": {
+          "autoincrement": false,
+          "name": "ExperimentId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "CreatedAt": {
+          "autoincrement": false,
+          "name": "CreatedAt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "UpdateAt": {
+          "autoincrement": false,
+          "name": "UpdateAt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "compositePrimaryKeys": {},
+      "indexes": {
+        "IX_ParticipantExperiments_ParticipantId": {
+          "name": "IX_ParticipantExperiments_ParticipantId",
+          "columns": [
+            "ParticipantId"
+          ],
+          "isUnique": true
+        },
+        "IX_ParticipantExperiments_ExperimentId": {
+          "name": "IX_ParticipantExperiments_ExperimentId",
+          "columns": [
+            "ExperimentId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "ParticipantExperiments_ParticipantId_Participants_Id_fk": {
+          "name": "ParticipantExperiments_ParticipantId_Participants_Id_fk",
+          "tableFrom": "ParticipantExperiments",
+          "tableTo": "Participants",
+          "columnsFrom": [
+            "ParticipantId"
+          ],
+          "columnsTo": [
+            "Id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "ParticipantExperiments_ExperimentId_Experiments_Id_fk": {
+          "name": "ParticipantExperiments_ExperimentId_Experiments_Id_fk",
+          "tableFrom": "ParticipantExperiments",
+          "tableTo": "Experiments",
+          "columnsFrom": [
+            "ExperimentId"
+          ],
+          "columnsTo": [
+            "Id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "ExperimentTasks": {
+      "name": "ExperimentTasks",
+      "columns": {
+        "Id": {
+          "autoincrement": false,
+          "name": "Id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "ExperimentId": {
+          "autoincrement": false,
+          "name": "ExperimentId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "TaskConfigurationId": {
+          "autoincrement": false,
+          "name": "TaskConfigurationId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "CreatedAt": {
+          "autoincrement": false,
+          "name": "CreatedAt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "UpdateAt": {
+          "autoincrement": false,
+          "name": "UpdateAt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "compositePrimaryKeys": {},
+      "indexes": {
+        "IX_ExperimentTasks_TaskConfigurationId": {
+          "name": "IX_ExperimentTasks_TaskConfigurationId",
+          "columns": [
+            "TaskConfigurationId"
+          ],
+          "isUnique": false
+        },
+        "IX_ExperimentTasks_ExperimentId": {
+          "name": "IX_ExperimentTasks_ExperimentId",
+          "columns": [
+            "ExperimentId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "ExperimentTasks_TaskConfigurationId_Tasks_Id_fk": {
+          "name": "ExperimentTasks_TaskConfigurationId_Tasks_Id_fk",
+          "tableFrom": "ExperimentTasks",
+          "tableTo": "Tasks",
+          "columnsFrom": [
+            "TaskConfigurationId"
+          ],
+          "columnsTo": [
+            "Id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "ExperimentTasks_ExperimentId_Experiments_Id_fk": {
+          "name": "ExperimentTasks_ExperimentId_Experiments_Id_fk",
+          "tableFrom": "ExperimentTasks",
+          "tableTo": "Experiments",
+          "columnsFrom": [
+            "ExperimentId"
+          ],
+          "columnsTo": [
+            "Id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "TaskConfigurationShapeImages": {
+      "name": "TaskConfigurationShapeImages",
+      "columns": {
+        "Id": {
+          "autoincrement": false,
+          "name": "Id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "TaskConfigurationId": {
+          "autoincrement": false,
+          "name": "TaskConfigurationId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ShapeImageId": {
+          "autoincrement": false,
+          "name": "ShapeImageId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "RotationSpeed": {
+          "autoincrement": false,
+          "name": "RotationSpeed",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "RotateClockwise": {
+          "autoincrement": false,
+          "name": "RotateClockwise",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "UseOrbit": {
+          "autoincrement": false,
+          "name": "UseOrbit",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "CreatedAt": {
+          "autoincrement": false,
+          "name": "CreatedAt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "UpdateAt": {
+          "autoincrement": false,
+          "name": "UpdateAt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "compositePrimaryKeys": {},
+      "indexes": {
+        "IX_TaskConfigurationShapeImages_TaskConfigurationId": {
+          "name": "IX_TaskConfigurationShapeImages_TaskConfigurationId",
+          "columns": [
+            "TaskConfigurationId"
+          ],
+          "isUnique": false
+        },
+        "IX_TaskConfigurationShapeImages_ShapeImageId": {
+          "name": "IX_TaskConfigurationShapeImages_ShapeImageId",
+          "columns": [
+            "ShapeImageId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "TaskConfigurationShapeImages_TaskConfigurationId_Tasks_Id_fk": {
+          "name": "TaskConfigurationShapeImages_TaskConfigurationId_Tasks_Id_fk",
+          "tableFrom": "TaskConfigurationShapeImages",
+          "tableTo": "Tasks",
+          "columnsFrom": [
+            "TaskConfigurationId"
+          ],
+          "columnsTo": [
+            "Id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "TaskConfigurationShapeImages_ShapeImageId_ShapeImages_Id_fk": {
+          "name": "TaskConfigurationShapeImages_ShapeImageId_ShapeImages_Id_fk",
+          "tableFrom": "TaskConfigurationShapeImages",
+          "tableTo": "ShapeImages",
+          "columnsFrom": [
+            "ShapeImageId"
+          ],
+          "columnsTo": [
+            "Id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "ParticipantTasks": {
+      "name": "ParticipantTasks",
+      "columns": {
+        "Id": {
+          "autoincrement": false,
+          "name": "Id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "WindowWidth": {
+          "autoincrement": false,
+          "name": "WindowWidth",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "WindowHeight": {
+          "autoincrement": false,
+          "name": "WindowHeight",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "DateTime": {
+          "autoincrement": false,
+          "name": "DateTime",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "Duration": {
+          "autoincrement": false,
+          "name": "Duration",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "NrOfClicks": {
+          "autoincrement": false,
+          "name": "NrOfClicks",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ParticipantId": {
+          "autoincrement": false,
+          "name": "ParticipantId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ParticipantExperimentId": {
+          "autoincrement": false,
+          "name": "ParticipantExperimentId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "TaskConfigurationId": {
+          "autoincrement": false,
+          "name": "TaskConfigurationId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ParticipantTaskRecordedDataId": {
+          "autoincrement": false,
+          "name": "ParticipantTaskRecordedDataId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "CreatedAt": {
+          "autoincrement": false,
+          "name": "CreatedAt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "UpdateAt": {
+          "autoincrement": false,
+          "name": "UpdateAt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "compositePrimaryKeys": {},
+      "indexes": {
+        "IX_ParticipantTasks_TaskConfigurationId": {
+          "name": "IX_ParticipantTasks_TaskConfigurationId",
+          "columns": [
+            "TaskConfigurationId"
+          ],
+          "isUnique": false
+        },
+        "IX_ParticipantTasks_ParticipantExperimentId": {
+          "name": "IX_ParticipantTasks_ParticipantExperimentId",
+          "columns": [
+            "ParticipantExperimentId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "ParticipantTasks_TaskConfigurationId_Tasks_Id_fk": {
+          "name": "ParticipantTasks_TaskConfigurationId_Tasks_Id_fk",
+          "tableFrom": "ParticipantTasks",
+          "tableTo": "Tasks",
+          "columnsFrom": [
+            "TaskConfigurationId"
+          ],
+          "columnsTo": [
+            "Id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "ParticipantTasks_ParticipantExperimentId_ParticipantExperiments_Id_fk": {
+          "name": "ParticipantTasks_ParticipantExperimentId_ParticipantExperiments_Id_fk",
+          "tableFrom": "ParticipantTasks",
+          "tableTo": "ParticipantExperiments",
+          "columnsFrom": [
+            "ParticipantExperimentId"
+          ],
+          "columnsTo": [
+            "Id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "ParticipantTaskRecordedDatasets": {
+      "name": "ParticipantTaskRecordedDatasets",
+      "columns": {
+        "Id": {
+          "autoincrement": false,
+          "name": "Id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "ParticipantTaskId": {
+          "autoincrement": false,
+          "name": "ParticipantTaskId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "GazeDataFilePath": {
+          "autoincrement": false,
+          "name": "GazeDataFilePath",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ScreenshotFilePath": {
+          "autoincrement": false,
+          "name": "ScreenshotFilePath",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "GazeToolkitOutputFilePath": {
+          "autoincrement": false,
+          "name": "GazeToolkitOutputFilePath",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "EmotivCortexOutputFolderPath": {
+          "autoincrement": false,
+          "name": "EmotivCortexOutputFolderPath",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "EmotivStreamsSelected": {
+          "autoincrement": false,
+          "name": "EmotivStreamsSelected",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "RecordedAt": {
+          "autoincrement": false,
+          "name": "RecordedAt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "CreatedAt": {
+          "autoincrement": false,
+          "name": "CreatedAt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "UpdateAt": {
+          "autoincrement": false,
+          "name": "UpdateAt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "compositePrimaryKeys": {},
+      "indexes": {
+        "IX_ParticipantTaskRecordedDatasets_ParticipantTaskId": {
+          "name": "IX_ParticipantTaskRecordedDatasets_ParticipantTaskId",
+          "columns": [
+            "ParticipantTaskId"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "ParticipantTaskRecordedDatasets_ParticipantTaskId_ParticipantTasks_Id_fk": {
+          "name": "ParticipantTaskRecordedDatasets_ParticipantTaskId_ParticipantTasks_Id_fk",
+          "tableFrom": "ParticipantTaskRecordedDatasets",
+          "tableTo": "ParticipantTasks",
+          "columnsFrom": [
+            "ParticipantTaskId"
+          ],
+          "columnsTo": [
+            "Id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    }
+  },
+  "views": {},
+  "enums": {},
+  "_meta": {
+    "schemas": {},
+    "tables": {},
+    "columns": {}
+  }
+}

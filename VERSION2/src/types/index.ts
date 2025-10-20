@@ -45,7 +45,7 @@ export interface Task {
 
 export interface ShapeImage {
   id: string;
-  filename: string;
+  fileName: string;
   fileExtension: string;
   data: string; // Base64 encoded SVG data
   createdAt: string;

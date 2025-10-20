@@ -1,9 +1,8 @@
-import { 
-  Researcher, 
-  Experiment, 
-  Task, 
-  ShapeImage, 
-  ExperimentTask, 
+import {
+  Researcher,
+  Experiment,
+  Task,
+  ShapeImage,
   TaskConfigurationShapeImage,
   ExperimentWithDetails,
   TaskWithShapes
@@ -38,7 +37,7 @@ export const mockResearchers: Researcher[] = [
 export const mockShapeImages: ShapeImage[] = [
   {
     id: "f5bacee2-c25d-4a06-ac6c-7524c2b712e7",
-    filename: "Volume 3D 25 percent",
+    fileName: "Volume 3D 25 percent",
     fileExtension: ".svg",
     data: "PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjI1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNDMuNzUsOTMuNzUpIHNjYWxlKDAuMjUpIj4KICAgIDwhLS0gVG9wIGZhY2UgKGxpZ2h0ZXN0KSAtLT4KICAgIDxwb2x5Z29uIHBvaW50cz0iMTAwLDEwMCAzMDAsMTAwIDM1MCw1MCAxNTAsNTAiIGZpbGw9IiNmZmNjY2MiIHN0cm9rZT0iYmxhY2siIHN0cm9rZS13aWR0aD0iMSIvPgogICAgPCEtLSBSaWdodCBmYWNlIChsaWdodGVyIHRoYW4gZnJvbnQgYnV0IGRhcmtlciB0aGFuIHRvcCkgLS0+CiAgICA8cG9seWdvbiBwb2ludHM9IjMwMCwyMDAgMzAwLDEwMCAzNTAsNTAgMzUwLDE1MCIgZmlsbD0iI2ZmOTk5OSIgc3Ryb2tlPSJibGFjayIgc3Ryb2tlLXdpZHRoPSIxIi8+CiAgICA8IS0tIEZyb250IGZhY2UgKGRhcmtlc3QpIC0tPgogICAgPHBvbHlnb24gcG9pbnRzPSIxMDAsMjAwIDMwMCwyMDAgMzAwLDEwMCAxMDAsMTAwIiBmaWxsPSIjOTkwMDAwIiBzdHJva2U9ImJsYWNrIiBzdHJva2Utd2lkdGg9IjEiLz4KICA8L2c+Cjwvc3ZnPg==",
     createdAt: "2025-09-05T12:36:11.452Z",
@@ -46,7 +45,7 @@ export const mockShapeImages: ShapeImage[] = [
   },
   {
     id: "077f53f5-48a5-4204-9d9b-1df5e9e14535",
-    filename: "Volume 3D 25 percent 2",
+    fileName: "Volume 3D 25 percent 2",
     fileExtension: ".svg",
     data: "PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjI1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNDMuNzUsOTMuNzUpIHNjYWxlKDAuMjUpIj4KICAgIDwhLS0gVG9wIGZhY2UgKGxpZ2h0ZXN0KSAtLT4KICAgIDxwb2x5Z29uIHBvaW50cz0iMTAwLDEwMCAzMDAsMTAwIDM1MCw1MCAxNTAsNTAiIGZpbGw9IiNmZmNjY2MiIHN0cm9rZT0iYmxhY2siIHN0cm9rZS13aWR0aD0iMSIvPgogICAgPCEtLSBSaWdodCBmYWNlIChsaWdodGVyIHRoYW4gZnJvbnQgYnV0IGRhcmtlciB0aGFuIHRvcCkgLS0+CiAgICA8cG9seWdvbiBwb2ludHM9IjMwMCwyMDAgMzAwLDEwMCAzNTAsNTAgMzUwLDE1MCIgZmlsbD0iI2ZmOTk5OSIgc3Ryb2tlPSJibGFjayIgc3Ryb2tlLXdpZHRoPSIxIi8+CiAgICA8IS0tIEZyb250IGZhY2UgKGRhcmtlc3QpIC0tPgogICAgPHBvbHlnb24gcG9pbnRzPSIxMDAsMjAwIDMwMCwyMDAgMzAwLDEwMCAxMDAsMTAwIiBmaWxsPSIjOTkwMDAwIiBzdHJva2U9ImJsYWNrIiBzdHJva2Utd2lkdGg9IjEiLz4KICA8L2c+Cjwvc3ZnPg==",
     createdAt: "2025-09-05T12:36:11.445Z",
@@ -54,7 +53,7 @@ export const mockShapeImages: ShapeImage[] = [
   },
   {
     id: "fe7cdb27-742e-4778-bf52-2794aacf73c3",
-    filename: "Volume 3D 50 percent",
+    fileName: "Volume 3D 50 percent",
     fileExtension: ".svg",
     data: "PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjI1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg4Ny41LDYyLjUpIHNjYWxlKDAuNSkiPgogICAgPCEtLSBUb3AgZmFjZSAobGlnaHRlc3QpIC0tPgogICAgPHBvbHlnb24gcG9pbnRzPSIxMDAsMTAwIDMwMCwxMDAgMzUwLDUwIDE1MCw1MCIgZmlsbD0iI2ZmY2NjYyIgc3Ryb2tlPSJibGFjayIgc3Ryb2tlLXdpZHRoPSIxIi8+CiAgICA8IS0tIFJpZ2h0IGZhY2UgKGxpZ2h0ZXIgdGhhbiBmcm9udCBidXQgZGFya2VyIHRoYW4gdG9wKSAtLT4KICAgIDxwb2x5Z29uIHBvaW50cz0iMzAwLDIwMCAzMDAsMTAwIDM1MCw1MCAzNTAsMTUwIiBmaWxsPSIjZmY5OTk5IiBzdHJva2U9ImJsYWNrIiBzdHJva2Utd2lkdGg9IjEiLz4KICAgIDwhLS0gRnJvbnQgZmFjZSAoZGFya2VzdCkgLS0+CiAgICA8cG9seWdvbiBwb2ludHM9IjEwMCwyMDAgMzAwLDIwMCAzMDAsMTAwIDEwMCwxMDAiIGZpbGw9IiM5OTAwMDAiIHN0cm9rZT0iYmxhY2siIHN0cm9rZS13aWR0aD0iMSIvPgogIDwvZz4KPC9zdmc+",
     createdAt: "2025-09-05T12:36:11.492Z",
@@ -62,7 +61,7 @@ export const mockShapeImages: ShapeImage[] = [
   },
   {
     id: "43268347-44ea-4bb7-9132-9cf379968f71",
-    filename: "Red cross",
+    fileName: "Red cross",
     fileExtension: ".svg",
     data: "PHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4NICA8cmVjdCB4PSI0MCIgeT0iMTAiIHdpZHRoPSIyMCIgaGVpZ2h0PSI4MCIgZmlsbD0icmVkIiAvPg0gIDxyZWN0IHg9IjEwIiB5PSI0MCIgd2lkdGg9IjgwIiBoZWlnaHQ9IjIwIiBmaWxsPSJyZWQiIC8+DTwvc3ZnPg==",
     createdAt: "2025-09-05T12:36:11.423Z",
