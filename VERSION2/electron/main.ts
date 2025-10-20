@@ -1,147 +1,35 @@
-import { app, BrowserWindow } from "electron";
+import { app, BrowserWindow, dialog } from "electron";
 import { spawn, ChildProcess } from "child_process";
 import path from "path";
-import { promises as fs } from "fs";
 import { fileURLToPath } from "url";
+import { promises as fs } from "fs";
+
+// ==========================================
+// CONFIGURATION & GLOBALS
+// ==========================================
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-let serverProcess: ChildProcess | null = null;
 const SERVER_PORT = 4000;
+let serverProcess: ChildProcess | null = null;
+let splashWindow: BrowserWindow | null = null;
+let mainWindow: BrowserWindow | null = null;
 
-// Add logging function that works in both dev and production
+// ==========================================
+// UTILITY FUNCTIONS
+// ==========================================
+
 const log = (message: string) => {
     console.log(`${new Date().toISOString()} - ${message}`);
-    // In production, you might want to write to a file
     if (app.isPackaged) {
         const logPath = path.join(app.getPath('userData'), 'app.log');
         fs.appendFile(logPath, `${new Date().toISOString()} - ${message}\n`).catch(() => { });
     }
 };
 
-const startServer = async (): Promise<void> => {
-    return new Promise(async (resolve, reject) => {
-        const isDev = !app.isPackaged;
-
-        log(`Starting server - isDev: ${isDev}, isPackaged: ${app.isPackaged}`);
-        log(`Current directory: ${__dirname}`);
-
-        if (isDev) {
-            // In development, use npm run dev
-            log("Starting development server...");
-            serverProcess = spawn("npm", ["run", "dev"], {
-                env: {
-                    ...process.env,
-                    PORT: SERVER_PORT.toString(),
-                },
-                stdio: "pipe",
-                shell: true,
-                detached: false // Keep attached so we can kill the tree
-            });
-        } else {
-            log('Starting production server...');
-
-            serverProcess = spawn("npm", ["run", "start"], {
-                env: {
-                    ...process.env,
-                    PORT: SERVER_PORT.toString(),
-                },
-                stdio: "pipe",
-                shell: true,
-                detached: false // Keep attached so we can kill the tree
-            });
-        }
-
-        let serverReady = false;
-
-        serverProcess.stdout?.on("data", (data) => {
-            const output = data.toString();
-            log(`Server stdout: ${output}`);
-
-            if ((output.includes("Ready") || output.includes("started") || output.includes("Local:") || output.includes("localhost")) && !serverReady) {
-                serverReady = true;
-                log("✓ Server is ready!");
-                resolve();
-            }
-        });
-
-        serverProcess.stderr?.on("data", (data) => {
-            const error = data.toString();
-            log(`Server stderr: ${error}`);
-        });
-
-        serverProcess.on("error", (error) => {
-            log(`Server process error: ${error}`);
-            reject(error);
-        });
-
-        serverProcess.on("exit", (code, signal) => {
-            log(`Server process exited with code ${code} and signal ${signal}`);
-        });
-
-        serverProcess.on("spawn", () => {
-            log("Server process spawned successfully");
-        });
-
-        // Timeout fallback
-        setTimeout(() => {
-            if (!serverReady) {
-                log("Server startup timeout, proceeding anyway...");
-                resolve();
-            }
-        }, isDev ? 15000 : 8000);
-    });
-};
-
-const createWindow = async () => {
-    log("Creating window...");
-
-    const win = new BrowserWindow({
-        width: 1200,
-        height: 800,
-        title: "Cognitive Load Measurer",
-        webPreferences: {
-            nodeIntegration: false,
-            contextIsolation: true,
-        },
-        show: false // Don't show until ready
-    });
-
-    // Show window when ready to prevent white flash
-    win.once('ready-to-show', () => {
-        win.show();
-        win.maximize();
-    });
-
-    win.removeMenu();
-
-    try {
-        log("Starting server...");
-        await startServer();
-
-        log("Waiting for server to be ready...");
-        await new Promise(resolve => setTimeout(resolve, 2000));
-
-        const url = `http://localhost:${SERVER_PORT}`;
-        log(`Loading URL: ${url}`);
-        await win.loadURL(url);
-
-        log("✓ Application ready!");
-    } catch (error) {
-        log(`Failed to start application: ${error}`);
-
-        // Show error dialog
-        const { dialog } = await import('electron');
-        dialog.showErrorBox('Startup Error', `Failed to start server: ${error}`);
-
-        app.quit();
-    }
-};
-
 const killProcessTree = async (pid: number): Promise<void> => {
     if (process.platform === 'win32') {
-        // On Windows, use taskkill to kill the process tree
         return new Promise((resolve) => {
             const killCommand = spawn('taskkill', ['/pid', pid.toString(), '/t', '/f'], {
                 stdio: 'pipe'
@@ -154,11 +42,10 @@ const killProcessTree = async (pid: number): Promise<void> => {
 
             killCommand.on('error', (error) => {
                 log(`taskkill error: ${error}`);
-                resolve(); // Still resolve to continue cleanup
+                resolve();
             });
         });
     } else {
-        // On Unix-like systems, kill the process group
         try {
             process.kill(-pid, 'SIGTERM');
             log(`Sent SIGTERM to process group -${pid}`);
@@ -185,15 +72,17 @@ const killServerProcess = async (): Promise<void> => {
             return;
         }
 
-        // Kill the entire process tree first
         try {
             await killProcessTree(pid);
             log("✓ Process tree killed");
+            serverProcess = null;
+            resolve();
+            return;
         } catch (error) {
             log(`Error killing process tree: ${error}`);
         }
 
-        // Set a timeout to force kill if graceful shutdown fails
+        // Fallback graceful shutdown
         const forceKillTimeout = setTimeout(() => {
             if (serverProcess && !serverProcess.killed) {
                 log("Graceful shutdown failed, force killing process...");
@@ -206,9 +95,8 @@ const killServerProcess = async (): Promise<void> => {
             }
             serverProcess = null;
             resolve();
-        }, 2000); // Reduced timeout since we already killed the tree
+        }, 2000);
 
-        // Try graceful shutdown
         serverProcess!.on('exit', (code, signal) => {
             log(`Server process exited with code ${code} and signal ${signal}`);
             clearTimeout(forceKillTimeout);
@@ -216,19 +104,18 @@ const killServerProcess = async (): Promise<void> => {
             resolve();
         });
 
-        // Send SIGTERM for graceful shutdown
         try {
             const killed = serverProcess!.kill('SIGTERM');
             if (killed) {
                 log("✓ SIGTERM sent to server process");
             } else {
-                log("⚠ Failed to send SIGTERM");
+                log("Process already terminated");
                 clearTimeout(forceKillTimeout);
                 serverProcess = null;
                 resolve();
             }
         } catch (error) {
-            log(`Error killing process: ${error}`);
+            log(`Process already terminated: ${error}`);
             clearTimeout(forceKillTimeout);
             serverProcess = null;
             resolve();
@@ -236,7 +123,246 @@ const killServerProcess = async (): Promise<void> => {
     });
 };
 
-// Handle unhandled errors
+// ==========================================
+// SERVER MANAGEMENT
+// ==========================================
+
+const startServer = async (): Promise<void> => {
+    return new Promise(async (resolve, reject) => {
+        const isDev = !app.isPackaged;
+
+        log(`Starting server - isDev: ${isDev}, isPackaged: ${app.isPackaged}`);
+        log(`Current directory: ${__dirname}`);
+
+        try {
+            if (isDev) {
+                log("Starting development server...");
+                serverProcess = spawn("npm", ["run", "dev"], {
+                    env: {
+                        ...process.env,
+                        PORT: SERVER_PORT.toString(),
+                    },
+                    stdio: "pipe",
+                    shell: true,
+                    detached: false
+                });
+            } else {
+                log("Starting production server...");
+                serverProcess = spawn("npm", ["run", "start"], {
+                    env: {
+                        ...process.env,
+                        PORT: SERVER_PORT.toString(),
+                    },
+                    stdio: "pipe",
+                    shell: true,
+                    detached: false
+                });
+            }
+
+            let serverReady = false;
+
+            serverProcess.stdout?.on("data", (data) => {
+                const output = data.toString();
+                log(`Server stdout: ${output}`);
+
+                if ((output.includes("Ready") ||
+                    output.includes("started") ||
+                    output.includes("Local:") ||
+                    output.includes("localhost")) && !serverReady) {
+                    serverReady = true;
+                    log("✓ Server is ready!");
+                    resolve();
+                }
+            });
+
+            serverProcess.stderr?.on("data", (data) => {
+                const error = data.toString();
+                log(`Server stderr: ${error}`);
+            });
+
+            serverProcess.on("error", (error) => {
+                log(`Server process error: ${error}`);
+                reject(error);
+            });
+
+            serverProcess.on("exit", (code, signal) => {
+                log(`Server process exited with code ${code} and signal ${signal}`);
+            });
+
+            serverProcess.on("spawn", () => {
+                log("Server process spawned successfully");
+            });
+
+            // Timeout fallback
+            setTimeout(() => {
+                if (!serverReady) {
+                    log("Server startup timeout, proceeding anyway...");
+                    resolve();
+                }
+            }, isDev ? 15000 : 8000);
+
+        } catch (error) {
+            reject(error);
+        }
+    });
+};
+
+// ==========================================
+// WINDOW MANAGEMENT
+// ==========================================
+
+const createSplashWindow = (): void => {
+    log("Creating splash screen...");
+
+    splashWindow = new BrowserWindow({
+        width: 400,
+        height: 350,
+        frame: false,
+        alwaysOnTop: true,
+        transparent: false,
+        resizable: false,
+        webPreferences: {
+            nodeIntegration: false,
+            contextIsolation: true,
+        },
+        show: false
+    });
+
+    const splashPath = path.join(__dirname, 'splash.html');
+    splashWindow.loadFile(splashPath);
+
+    splashWindow.once('ready-to-show', () => {
+        splashWindow?.show();
+        log("✓ Splash screen displayed");
+    });
+
+    splashWindow.on('closed', () => {
+        splashWindow = null;
+    });
+};
+
+const createMainWindow = async (): Promise<void> => {
+    log("Creating main window...");
+
+    mainWindow = new BrowserWindow({
+        width: 1200,
+        height: 800,
+        title: "Cognitive Load Measurer",
+        webPreferences: {
+            nodeIntegration: false,
+            contextIsolation: true,
+        },
+        show: false
+    });
+
+    mainWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+    mainWindow.removeMenu();
+
+    // Window event handlers
+    mainWindow.once('ready-to-show', () => {
+        if (splashWindow) {
+            splashWindow.close();
+        }
+        mainWindow?.show();
+        mainWindow?.maximize();
+        log("✓ Main window displayed");
+    });
+
+    mainWindow.on('closed', () => {
+        mainWindow = null;
+    });
+
+    try {
+        log("Starting server...");
+        await startServer();
+
+        log("Waiting for server to be ready...");
+        await new Promise(resolve => setTimeout(resolve, 2000));
+
+        const url = `http://localhost:${SERVER_PORT}`;
+        log(`Loading URL: ${url}`);
+        await mainWindow.loadURL(url);
+
+        log("✓ Application ready!");
+    } catch (error) {
+        log(`Failed to start application: ${error}`);
+
+        if (splashWindow) {
+            splashWindow.close();
+        }
+
+        await dialog.showMessageBox({
+            type: 'error',
+            title: 'Startup Error',
+            message: 'Failed to start the application',
+            detail: `Error: ${error}`
+        });
+
+        app.quit();
+    }
+};
+
+// ==========================================
+// APPLICATION LIFECYCLE
+// ==========================================
+
+const initializeApplication = async (): Promise<void> => {
+    try {
+        log("App ready, initializing application...");
+
+        // Show splash screen immediately
+        createSplashWindow();
+
+        // Start loading the main application
+        await createMainWindow();
+
+    } catch (error) {
+        log(`Failed to initialize application: ${error}`);
+        app.quit();
+    }
+};
+
+const cleanup = async (): Promise<void> => {
+    try {
+        log("Cleaning up application...");
+        await killServerProcess();
+        if (splashWindow) splashWindow.close();
+        if (mainWindow) mainWindow.close();
+        log("✓ Cleanup completed");
+    } catch (error) {
+        log(`Error during cleanup: ${error}`);
+    }
+};
+
+// ==========================================
+// EVENT HANDLERS
+// ==========================================
+
+// App ready
+app.whenReady().then(initializeApplication);
+
+// Window management
+app.on("window-all-closed", async () => {
+    log("All windows closed");
+    await cleanup();
+    if (process.platform !== "darwin") {
+        app.quit();
+    }
+});
+
+app.on("before-quit", async () => {
+    log("App quitting...");
+    await cleanup();
+});
+
+app.on("activate", async () => {
+    // On macOS, re-create window when dock icon is clicked
+    if (!mainWindow) {
+        await createMainWindow();
+    }
+});
+
+// Process error handling
 process.on('uncaughtException', (error) => {
     log(`Uncaught exception: ${error}`);
 });
@@ -245,15 +371,17 @@ process.on('unhandledRejection', (reason, promise) => {
     log(`Unhandled rejection at: ${promise}, reason: ${reason}`);
 });
 
-app.whenReady().then(() => {
-    log("App ready, creating window...");
-    createWindow();
+// System signals
+process.on('SIGINT', async () => {
+    log("Received SIGINT, shutting down gracefully...");
+    await cleanup();
+    app.quit();
 });
 
-app.on("window-all-closed", async () => {
-    log("All windows closed");
-    await killServerProcess();
-    if (process.platform !== "darwin") app.quit();
+process.on('SIGTERM', async () => {
+    log("Received SIGTERM, shutting down gracefully...");
+    await cleanup();
+    app.quit();
 });
 
 app.on("before-quit", async () => {
