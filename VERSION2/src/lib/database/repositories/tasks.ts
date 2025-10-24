@@ -1,230 +1,186 @@
 import { db } from '@/db';
-import { tasks, shapeImages, experimentTasks, taskConfigurationShapeImages, experiments } from '@/db/schema';
-import { eq, count } from 'drizzle-orm';
-import { Task, TaskWithCounts, TaskWithShapeImage, TaskWithDetails, TaskSummary } from '../models/task';
+import { tasks, shapeImages, taskConfigurationShapeImages } from '@/db/schema';
+import { eq } from 'drizzle-orm';
+import { Task, TaskWithShapes } from '../models/task';
+// import { Task, TaskWithCounts, TaskWithDetails, TaskWithShapes } from '../models/task';
 import { randomUUID } from 'crypto';
 
-class TaskRepository {
-    async getAll(): Promise<Task[]> {
-        try {
-            const data = await db.select().from(tasks).orderBy(tasks.createdAt);
-            return data;
-        } catch (error) {
-            console.error('Error fetching tasks:', error);
-            throw error;
-        }
+class TaskQueryBuilder {
+    private includeShapes = false;
+    private includeCounts = false;
+    private includeDetails = false;
+    private taskId: string | null = null;
+
+    withShapes() {
+        this.includeShapes = true;
+        return this;
     }
 
-    async getAllWithCounts(): Promise<TaskWithCounts[]> {
-        try {
-            const data = await db.select({
-                id: tasks.id,
-                nr: tasks.nr,
-                description: tasks.description,
-                hexBackgroundColor: tasks.hexBackgroundColor,
-                rows: tasks.rows,
-                columns: tasks.columns,
-                solutionRow: tasks.solutionRow,
-                solutionColumn: tasks.solutionColumn,
-                gridComplexityBaselineSize: tasks.gridComplexityBaselineSize,
-                munznerRankingCsv: tasks.munznerRankingCsv,
-                solutionShapeImageId: tasks.solutionShapeImageId,
-                enableAnimation: tasks.enableAnimation,
-                complexityScore: tasks.complexityScore,
-                createdAt: tasks.createdAt,
-                updateAt: tasks.updateAt,
-                experimentCount: count(experimentTasks.experimentId),
-                participantCount: count(), // Would need to join through participant tasks
-                shapeImageCount: count(taskConfigurationShapeImages.shapeImageId)
+    withCounts() {
+        this.includeCounts = true;
+        return this;
+    }
+
+    withDetails() {
+        this.includeDetails = true;
+        return this;
+    }
+
+    forId(id: string) {
+        this.taskId = id;
+        return this;
+    }
+
+    async execute(): Promise<Task | TaskWithShapes | Task[] | TaskWithShapes[] | null> {
+        // Start with base query
+        const baseTasks = this.taskId
+            ? await db.select().from(tasks).where(eq(tasks.id, this.taskId)).limit(1)
+            : await db.select().from(tasks);
+
+        const taskList: Task[] = this.taskId ? [baseTasks[0]] : baseTasks;
+
+        if (!taskList.length || !taskList[0]) {
+            return this.taskId ? null : [];
+        }
+
+        // Apply transformations based on flags
+        if (this.includeShapes) {
+            const withShapes = await this._addShapes(taskList);
+            return this.taskId ? withShapes[0] ?? null : withShapes;
+        }
+
+        // if (this.includeCounts) {
+        //     const withCounts = await this._addCounts(taskList);
+        //     return this.taskId ? withCounts[0] ?? null : withCounts;
+        // }
+
+        // if (this.includeDetails) {
+        //     const withDetails = await this._addDetails(taskList);
+        //     return this.taskId ? withDetails[0] ?? null : withDetails;
+        // }
+
+        return this.taskId ? taskList[0] ?? null : taskList;
+    }
+
+    private async _addShapes(tasks: Task[]): Promise<TaskWithShapes[]> {
+        const toBase64 = (data: unknown): string => {
+            if (typeof data === 'string') return data;
+            if (data instanceof Uint8Array) {
+                return Buffer.from(data).toString('base64');
+            }
+            return String(data);
+        };
+
+        const tasksWithShapes: TaskWithShapes[] = [];
+
+        for (const task of tasks) {
+            const solutionShapeData = await db.select()
+                .from(shapeImages)
+                .where(eq(shapeImages.id, task.solutionShapeImageId))
+                .limit(1);
+
+            if (!solutionShapeData[0]) continue;
+
+            // Fetch first default shape (for backwards compatibility)
+            const defaultShapeData = await db.select({
+                id: shapeImages.id,
+                fileName: shapeImages.fileName,
+                fileExtension: shapeImages.fileExtension,
+                data: shapeImages.data,
+                createdAt: shapeImages.createdAt,
+                updateAt: shapeImages.updateAt
             })
-                .from(tasks)
-                .leftJoin(experimentTasks, eq(tasks.id, experimentTasks.taskConfigurationId))
-                .leftJoin(taskConfigurationShapeImages, eq(tasks.id, taskConfigurationShapeImages.taskConfigurationId))
-                .groupBy(tasks.id)
-                .orderBy(tasks.complexityScore);
+                .from(taskConfigurationShapeImages)
+                .innerJoin(shapeImages, eq(taskConfigurationShapeImages.shapeImageId, shapeImages.id))
+                .where(eq(taskConfigurationShapeImages.taskConfigurationId, task.id))
+                .limit(1);
 
-            return data;
-        } catch (error) {
-            console.error('Error fetching tasks with counts:', error);
-            throw error;
-        }
-    }
+            if (!defaultShapeData[0]) continue;
 
-    async getAllWithShapeImages(): Promise<TaskWithShapeImage[]> {
-        try {
-            const data = await db.select({
-                id: tasks.id,
-                nr: tasks.nr,
-                description: tasks.description,
-                hexBackgroundColor: tasks.hexBackgroundColor,
-                rows: tasks.rows,
-                columns: tasks.columns,
-                solutionRow: tasks.solutionRow,
-                solutionColumn: tasks.solutionColumn,
-                gridComplexityBaselineSize: tasks.gridComplexityBaselineSize,
-                munznerRankingCsv: tasks.munznerRankingCsv,
-                solutionShapeImageId: tasks.solutionShapeImageId,
-                enableAnimation: tasks.enableAnimation,
-                complexityScore: tasks.complexityScore,
-                createdAt: tasks.createdAt,
-                updateAt: tasks.updateAt,
+            // Fetch ALL shapes with their animation settings
+            const allShapesData = await db.select({
+                id: taskConfigurationShapeImages.id,
                 shapeImageId: shapeImages.id,
-                shapeImageFileName: shapeImages.fileName,
-                shapeImageFileExtension: shapeImages.fileExtension
+                fileName: shapeImages.fileName,
+                fileExtension: shapeImages.fileExtension,
+                data: shapeImages.data,
+                shapeCreatedAt: shapeImages.createdAt,
+                shapeUpdateAt: shapeImages.updateAt,
+                rotationSpeed: taskConfigurationShapeImages.rotationSpeed,
+                rotateClockwise: taskConfigurationShapeImages.rotateClockwise,
+                useOrbit: taskConfigurationShapeImages.useOrbit,
             })
-                .from(tasks)
-                .innerJoin(shapeImages, eq(tasks.solutionShapeImageId, shapeImages.id))
-                .orderBy(tasks.nr);
+                .from(taskConfigurationShapeImages)
+                .innerJoin(shapeImages, eq(taskConfigurationShapeImages.shapeImageId, shapeImages.id))
+                .where(eq(taskConfigurationShapeImages.taskConfigurationId, task.id));
 
-            return data.map(row => ({
-                id: row.id,
-                nr: row.nr,
-                description: row.description,
-                hexBackgroundColor: row.hexBackgroundColor,
-                rows: row.rows,
-                columns: row.columns,
-                solutionRow: row.solutionRow,
-                solutionColumn: row.solutionColumn,
-                gridComplexityBaselineSize: row.gridComplexityBaselineSize,
-                munznerRankingCsv: row.munznerRankingCsv,
-                solutionShapeImageId: row.solutionShapeImageId,
-                enableAnimation: row.enableAnimation,
-                complexityScore: row.complexityScore,
-                createdAt: row.createdAt,
-                updateAt: row.updateAt,
-                shapeImage: {
-                    id: row.shapeImageId,
-                    fileName: row.shapeImageFileName,
-                    fileExtension: row.shapeImageFileExtension
-                }
-            }));
-        } catch (error) {
-            console.error('Error fetching tasks with shape images:', error);
-            throw error;
+            tasksWithShapes.push({
+                ...task,
+                defaultShape: {
+                    ...defaultShapeData[0],
+                    data: toBase64(defaultShapeData[0].data)
+                },
+                solutionShape: {
+                    ...solutionShapeData[0],
+                    data: toBase64(solutionShapeData[0].data)
+                },
+                shapes: allShapesData.map(shape => ({
+                    id: shape.id,
+                    shapeImage: {
+                        id: shape.shapeImageId,
+                        fileName: shape.fileName,
+                        fileExtension: shape.fileExtension,
+                        data: toBase64(shape.data),
+                        createdAt: shape.shapeCreatedAt,
+                        updateAt: shape.shapeUpdateAt,
+                    },
+                    rotationSpeed: shape.rotationSpeed,
+                    rotateClockwise: shape.rotateClockwise,
+                    useOrbit: shape.useOrbit,
+                }))
+            });
         }
+
+        return tasksWithShapes;
     }
 
-    async getSummaries(): Promise<TaskSummary[]> {
-        try {
-            const data = await db.select({
-                id: tasks.id,
-                nr: tasks.nr,
-                description: tasks.description,
-                complexityScore: tasks.complexityScore,
-                experimentCount: count(experimentTasks.experimentId)
-            })
-                .from(tasks)
-                .leftJoin(experimentTasks, eq(tasks.id, experimentTasks.taskConfigurationId))
-                .groupBy(tasks.id)
-                .orderBy(tasks.complexityScore);
+    // private async _addCounts(tasks: Task[]): Promise<TaskWithCounts[]> {
+    //     // Implementation for adding counts
+    //     // ...existing code...
+    //     return tasks as TaskWithCounts[];
+    // }
 
-            return data.map(row => ({
-                id: row.id,
-                nr: row.nr,
-                description: row.description,
-                complexityScore: row.complexityScore,
-                experimentCount: row.experimentCount,
-                averagePerformance: undefined // Would need participant task data
-            }));
-        } catch (error) {
-            console.error('Error fetching task summaries:', error);
-            throw error;
-        }
+    // private async _addDetails(tasks: Task[]): Promise<TaskWithDetails[]> {
+    //     // Implementation for adding details
+    //     // ...existing code...
+    //     return tasks as TaskWithDetails[];
+    // }
+}
+
+class TaskRepository {
+    // Start a query builder
+    query() {
+        return new TaskQueryBuilder();
+    }
+
+    // Keep simple convenience methods
+    async getAll(): Promise<Task[]> {
+        return this.query().execute() as Promise<Task[]>;
+    }
+
+    async getAllWithShapes(): Promise<TaskWithShapes[]> {
+        return this.query().withShapes().execute() as Promise<TaskWithShapes[]>;
     }
 
     async getById(id: string): Promise<Task | null> {
-        try {
-            const data = await db.select().from(tasks).where(eq(tasks.id, id)).limit(1);
-            return data[0] || null;
-        } catch (error) {
-            console.error('Error fetching task by ID:', error);
-            throw error;
-        }
+        return this.query().forId(id).execute() as Promise<Task | null>;
     }
 
-    async getByIdWithDetails(id: string): Promise<TaskWithDetails | null> {
-        try {
-            // Get task with shape image and counts
-            const taskData = await db.select({
-                id: tasks.id,
-                nr: tasks.nr,
-                description: tasks.description,
-                hexBackgroundColor: tasks.hexBackgroundColor,
-                rows: tasks.rows,
-                columns: tasks.columns,
-                solutionRow: tasks.solutionRow,
-                solutionColumn: tasks.solutionColumn,
-                gridComplexityBaselineSize: tasks.gridComplexityBaselineSize,
-                munznerRankingCsv: tasks.munznerRankingCsv,
-                solutionShapeImageId: tasks.solutionShapeImageId,
-                enableAnimation: tasks.enableAnimation,
-                complexityScore: tasks.complexityScore,
-                createdAt: tasks.createdAt,
-                updateAt: tasks.updateAt,
-                experimentCount: count(experimentTasks.experimentId),
-                shapeImageCount: count(taskConfigurationShapeImages.shapeImageId),
-                shapeImageId: shapeImages.id,
-                shapeImageFileName: shapeImages.fileName,
-                shapeImageFileExtension: shapeImages.fileExtension
-            })
-                .from(tasks)
-                .leftJoin(experimentTasks, eq(tasks.id, experimentTasks.taskConfigurationId))
-                .leftJoin(taskConfigurationShapeImages, eq(tasks.id, taskConfigurationShapeImages.taskConfigurationId))
-                .leftJoin(shapeImages, eq(tasks.solutionShapeImageId, shapeImages.id))
-                .where(eq(tasks.id, id))
-                .groupBy(tasks.id, shapeImages.id)
-                .limit(1);
-
-            if (!taskData[0]) return null;
-
-            // Get experiments using this task
-            const experimentsData = await db.select({
-                id: experiments.id,
-                title: experiments.title
-            })
-                .from(experimentTasks)
-                .innerJoin(experiments, eq(experimentTasks.experimentId, experiments.id))
-                .where(eq(experimentTasks.taskConfigurationId, id))
-                .orderBy(experiments.title);
-
-            const task = taskData[0];
-            return {
-                id: task.id,
-                nr: task.nr,
-                description: task.description,
-                hexBackgroundColor: task.hexBackgroundColor,
-                rows: task.rows,
-                columns: task.columns,
-                solutionRow: task.solutionRow,
-                solutionColumn: task.solutionColumn,
-                gridComplexityBaselineSize: task.gridComplexityBaselineSize,
-                munznerRankingCsv: task.munznerRankingCsv,
-                solutionShapeImageId: task.solutionShapeImageId,
-                enableAnimation: task.enableAnimation,
-                complexityScore: task.complexityScore,
-                createdAt: task.createdAt,
-                updateAt: task.updateAt,
-                experimentCount: task.experimentCount,
-                participantCount: 0, // Would need participant task data
-                shapeImageCount: task.shapeImageCount,
-                shapeImage: task.shapeImageId ? {
-                    id: task.shapeImageId,
-                    fileName: task.shapeImageFileName!,
-                    fileExtension: task.shapeImageFileExtension!
-                } : {
-                    id: '',
-                    fileName: '',
-                    fileExtension: ''
-                },
-                experiments: experimentsData
-            };
-        } catch (error) {
-            console.error('Error fetching task with details by ID:', error);
-            throw error;
-        }
+    async getByIdWithShapes(id: string): Promise<TaskWithShapes | null> {
+        return this.query().forId(id).withShapes().execute() as Promise<TaskWithShapes | null>;
     }
 
-    async create(task: Omit<Task, 'id' | 'createdAt' | 'updateAt'>): Promise<string> {
+    async create(task: Omit<Task, 'id' | 'createdAt' | 'updateAt'>): Promise<Task | null> {
         try {
             const newId = randomUUID();
             const now = new Date().toISOString();
@@ -235,8 +191,7 @@ class TaskRepository {
                 createdAt: now,
                 updateAt: now
             });
-
-            return newId;
+            return await this.getById(newId);
         } catch (error) {
             console.error('Error creating task:', error);
             throw error;
@@ -251,11 +206,9 @@ class TaskRepository {
             };
             delete updates.id;
             delete updates.createdAt;
-
             const result = await db.update(tasks)
                 .set(updates)
                 .where(eq(tasks.id, id));
-
             return result.changes > 0;
         } catch (error) {
             console.error('Error updating task:', error);
@@ -267,49 +220,13 @@ class TaskRepository {
         try {
             const result = await db.delete(tasks).where(eq(tasks.id, id));
             return result.changes > 0;
-        } catch (error) {
+        }
+        catch (error) {
             console.error('Error deleting task:', error);
             throw error;
         }
     }
 
-    async getByComplexityRange(minScore: number, maxScore: number): Promise<Task[]> {
-        try {
-            // Note: Would need to implement range filtering with Drizzle
-            const data = await db.select()
-                .from(tasks)
-                .orderBy(tasks.complexityScore);
-
-            // Filter in memory for now - in production would use proper SQL filtering
-            return data.filter(task =>
-                task.complexityScore >= minScore && task.complexityScore <= maxScore
-            );
-        } catch (error) {
-            console.error('Error fetching tasks by complexity range:', error);
-            throw error;
-        }
-    }
-
-    async getTaskExperiments(taskId: string) {
-        try {
-            const data = await db.select({
-                id: experiments.id,
-                title: experiments.title,
-                description: experiments.description,
-                isCompleted: experiments.isCompleted,
-                createdAt: experiments.createdAt
-            })
-                .from(experimentTasks)
-                .innerJoin(experiments, eq(experimentTasks.experimentId, experiments.id))
-                .where(eq(experimentTasks.taskConfigurationId, taskId))
-                .orderBy(experiments.createdAt);
-
-            return data;
-        } catch (error) {
-            console.error('Error fetching task experiments:', error);
-            throw error;
-        }
-    }
 }
 
 export const taskRepository = new TaskRepository();

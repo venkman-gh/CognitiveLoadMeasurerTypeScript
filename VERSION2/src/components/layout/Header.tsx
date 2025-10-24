@@ -12,7 +12,6 @@ interface HeaderProps {
 export function Header({onMenuClick}: HeaderProps) {
     return (
         <header className='border-b bg-background px-6 py-4'>
-            {/*<div className='flex items-center justify-between'>*/}
             <div className='flex items-center space-x-4'>
                 <Button
                     variant='ghost'
@@ -35,7 +34,6 @@ export function Header({onMenuClick}: HeaderProps) {
                     </p>
                 </div>
             </div>
-            {/*</div>*/}
         </header>
     );
 }

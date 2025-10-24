@@ -1,0 +1,267 @@
+'use client';
+
+import { Plus, ArrowLeft, ArrowRight, Check } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogHeader,
+	DialogTitle,
+} from '@/components/ui/dialog';
+import { useState } from 'react';
+import { TaskWithShapes } from '@/lib/database/models/task';
+import { Stepper } from '@/components/ui/stepper';
+import GeneralInfoStep from './AddTaskSteps/GeneralInfoStep';
+import ShapesStep from './AddTaskSteps/ShapesStep';
+import AnimationStep from './AddTaskSteps/AnimationStep';
+import ConfirmationStep from './AddTaskSteps/ConfirmationStep';
+import { TaskFormData } from './AddTaskSteps/types';
+import { toast } from 'sonner';
+
+interface AddTaskDialogProps {
+	onTaskAdded: (newTask: TaskWithShapes) => void;
+}
+
+const STEPS = [
+	{ id: 1, title: 'General Info' },
+	{ id: 2, title: 'Shapes' },
+	{ id: 3, title: 'Animation' },
+	{ id: 4, title: 'Confirm' },
+];
+
+export default function AddTaskDialog({ onTaskAdded }: AddTaskDialogProps) {
+	const [isCreateOpen, setIsCreateOpen] = useState(false);
+	const [isSubmitting, setIsSubmitting] = useState(false);
+	const [currentStep, setCurrentStep] = useState(1);
+
+	// Form data state
+	const [formData, setFormData] = useState<TaskFormData>({
+		// Step 1: General Info
+		rows: 5,
+		columns: 5,
+		munznerRankingCsv: '',
+		description: '',
+		hexBackgroundColor: '#FFFFFF',
+		solutionRow: 2,
+		solutionColumn: 2,
+
+		// Step 2: Shapes
+		shapes: [],
+		solutionShapeId: '',
+
+		// Step 3: Animation (optional)
+		enableAnimation: false,
+	});
+
+	const updateFormData = (updates: Partial<TaskFormData>) => {
+		setFormData(prev => ({ ...prev, ...updates }));
+	};
+
+	const canProceedToStep2 = () => {
+		return (
+			formData.description.trim() !== '' &&
+			formData.munznerRankingCsv.trim() !== '' &&
+			formData.rows > 0 &&
+			formData.columns > 0
+		);
+	};
+
+	const canProceedToStep3 = () => {
+		return formData.shapes.length >= 2 && formData.solutionShapeId !== '';
+	};
+
+	const canProceedToStep4 = () => {
+		// Animation step is optional
+		if (!formData.enableAnimation) return true;
+
+		// If animation is enabled, check all shapes have animation settings
+		return formData.shapes.every(
+			shape =>
+				shape.rotationSpeed !== undefined &&
+				shape.rotateClockwise !== undefined &&
+				shape.useOrbit !== undefined
+		);
+	};
+
+	const handleNext = () => {
+		if (currentStep === 1 && !canProceedToStep2()) {
+			toast.error('Please fill in all required fields');
+			return;
+		}
+		if (currentStep === 2 && !canProceedToStep3()) {
+			toast.error('Please add at least 2 shapes and select a solution shape');
+			return;
+		}
+		if (currentStep === 3 && !canProceedToStep4()) {
+			toast.error('Please configure animation settings for all shapes');
+			return;
+		}
+
+		setCurrentStep(prev => Math.min(prev + 1, 4));
+	};
+
+	const handleBack = () => {
+		setCurrentStep(prev => Math.max(prev - 1, 1));
+	};
+
+	const handleSubmit = async () => {
+		setIsSubmitting(true);
+		try {
+			// Call API to create task
+			const response = await fetch('/api/tasks', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify(formData),
+			});
+
+			if (!response.ok) {
+				throw new Error('Failed to create task');
+			}
+
+			const newTask = await response.json();
+			toast.success('Task created successfully!');
+			onTaskAdded(newTask);
+			setIsCreateOpen(false);
+			resetForm();
+		} catch (error) {
+			console.error('Error creating task:', error);
+			toast.error('Failed to create task');
+		} finally {
+			setIsSubmitting(false);
+		}
+	};
+
+	const resetForm = () => {
+		setCurrentStep(1);
+		setFormData({
+			rows: 5,
+			columns: 5,
+			munznerRankingCsv: '',
+			description: '',
+			hexBackgroundColor: '#FFFFFF',
+			solutionRow: 2,
+			solutionColumn: 2,
+			shapes: [],
+			solutionShapeId: '',
+			enableAnimation: false,
+		});
+	};
+
+	const requestClose = () => {
+		// If user is beyond step 1, confirm before discarding
+		if (isSubmitting) return false;
+		if (currentStep >= 2) {
+			const confirmed = window.confirm(
+				'You have unsaved changes. Are you sure you want to cancel task creation?'
+			);
+			if (!confirmed) return false;
+		}
+
+		return true;
+	};
+
+	const handleOpenChange = (open: boolean) => {
+		// When attempting to close (open === false), confirm if necessary
+		if (!open) {
+			if (!requestClose()) {
+				// Prevent close
+				return;
+			}
+			resetForm();
+		}
+
+		setIsCreateOpen(open);
+	};
+
+	return (
+		<div>
+			<Button
+				onClick={() => setIsCreateOpen(true)}
+				className='bg-yellow-100 text-yellow-800 hover:bg-yellow-200 hover:text-yellow-800'>
+				<Plus className='h-4 w-4' />
+				Create task
+			</Button>
+
+			{/* Multi-step Create Task Dialog */}
+			<Dialog open={isCreateOpen} onOpenChange={handleOpenChange}>
+				<DialogContent size='lg' className='max-h-[95vh] flex flex-col p-0'>
+					<DialogHeader className='px-6 pt-6 pb-4'>
+						<DialogTitle>Create New Task</DialogTitle>
+						<DialogDescription>
+							Step {currentStep} of 4: {STEPS[currentStep - 1].title}
+						</DialogDescription>
+					</DialogHeader>
+
+					{/* Progress Stepper */}
+					<div className='pb-6'>
+						<Stepper
+							steps={STEPS}
+							currentStep={currentStep}
+							className='px-12'
+						/>
+					</div>
+
+					{/* Step Content */}
+					<div className='flex-1 overflow-y-auto px-6 pb-6'>
+						{currentStep === 1 && (
+							<GeneralInfoStep
+								formData={formData}
+								updateFormData={updateFormData}
+							/>
+						)}
+						{currentStep === 2 && (
+							<ShapesStep formData={formData} updateFormData={updateFormData} />
+						)}
+						{currentStep === 3 && (
+							<AnimationStep
+								formData={formData}
+								updateFormData={updateFormData}
+							/>
+						)}
+						{currentStep === 4 && <ConfirmationStep formData={formData} />}
+					</div>
+
+					{/* Footer with navigation */}
+					<div className='px-6 py-4 border-t flex items-center justify-between bg-gray-50'>
+						<Button
+							variant='outline'
+							onClick={() => {
+								if (requestClose()) {
+									handleOpenChange(false);
+								}
+							}}
+							disabled={isSubmitting}>
+							Cancel
+						</Button>
+
+						<div className='flex gap-2'>
+							<Button
+								variant='ghost'
+								onClick={handleBack}
+								disabled={currentStep === 1 || isSubmitting}>
+								<ArrowLeft className='w-4 h-4 mr-2' />
+								Back
+							</Button>
+
+							{currentStep < 4 ? (
+								<Button variant='yellow' onClick={handleNext}>
+									Next
+									<ArrowRight className='w-4 h-4 ml-2' />
+								</Button>
+							) : (
+								<Button
+									variant='yellow'
+									onClick={handleSubmit}
+									disabled={isSubmitting}>
+									<Check className='w-4 h-4 mr-2' />
+									{isSubmitting ? 'Creating...' : 'Create Task'}
+								</Button>
+							)}
+						</div>
+					</div>
+				</DialogContent>
+			</Dialog>
+		</div>
+	);
+}

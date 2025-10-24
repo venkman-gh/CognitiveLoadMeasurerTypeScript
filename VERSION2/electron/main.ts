@@ -229,7 +229,9 @@ const createSplashWindow = (): void => {
     });
 
     const splashPath = path.join(__dirname, 'splash.html');
-    splashWindow.loadFile(splashPath);
+    splashWindow.loadFile(splashPath, {
+        query: { version: app.getVersion() }
+    });
 
     splashWindow.once('ready-to-show', () => {
         splashWindow?.show();

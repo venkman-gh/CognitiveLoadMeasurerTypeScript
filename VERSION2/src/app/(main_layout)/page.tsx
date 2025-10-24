@@ -20,28 +20,28 @@ const itemCards = [
 		name: 'Researchers',
 		href: '/researchers',
 		icon: Users,
-		color: 'bg-blue-100',
+		color: 'bg-blue-100 hover:bg-blue-200',
 	},
 	{
 		key: 'experiments',
 		name: 'Experiments',
 		href: '/experiments',
 		icon: FlaskConical,
-		color: 'bg-red-100',
+		color: 'bg-red-100 hover:bg-red-200',
 	},
 	{
 		key: 'tasks',
 		name: 'Tasks',
 		href: '/tasks',
 		icon: CheckSquare,
-		color: 'bg-yellow-100',
+		color: 'bg-yellow-100 hover:bg-yellow-200',
 	},
 	{
 		key: 'shapes',
 		name: 'Shapes',
 		href: '/shapes',
 		icon: Shapes,
-		color: 'bg-green-100',
+		color: 'bg-green-100 bg:hover:bg-green-200',
 	},
 ];
 
@@ -93,28 +93,28 @@ export default async function Home() {
 						<div className='grid gap-2'>
 							<Link href='/researchers/add'>
 								<Button variant='outline' className='w-full justify-start'>
-									<Plus className='mr-2 h-4 w-4' />
+									<Plus />
 									Create new Researcher
 								</Button>
 							</Link>
 
 							<Link href='/experiments/add'>
 								<Button variant='outline' className='w-full justify-start'>
-									<Plus className='mr-2 h-4 w-4' />
+									<Plus />
 									Create new Experiment
 								</Button>
 							</Link>
 
 							<Link href='/tasks/add'>
 								<Button variant='outline' className='w-full justify-start'>
-									<Plus className='mr-2 h-4 w-4' />
+									<Plus />
 									Create new Task
 								</Button>
 							</Link>
 
 							<Link href='/shapes/add'>
 								<Button variant='outline' className='w-full justify-start'>
-									<Plus className='mr-2 h-4 w-4' />
+									<Plus />
 									Create new Shape
 								</Button>
 							</Link>

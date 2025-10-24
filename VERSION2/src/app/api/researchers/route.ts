@@ -30,12 +30,12 @@ export async function POST(request: NextRequest) {
         }
 
         // Create the researcher
-        const newResearcher = await researcherRepository.create({
+        const newResearcherId = await researcherRepository.create({
             firstName: firstName.trim(),
             lastName: lastName.trim(),
         });
 
-        return NextResponse.json(newResearcher, { status: 201 });
+        return NextResponse.json(newResearcherId, { status: 201 });
     } catch (error) {
         console.error('Error creating researcher:', error);
         return NextResponse.json(

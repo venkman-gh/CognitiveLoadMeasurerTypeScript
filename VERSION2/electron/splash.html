@@ -106,9 +106,17 @@
 		<div class="progress-bar">
 			<div class="progress-fill"></div>
 		</div>
-		<div class="version">v0.1.0</div>
+		<div class="version" id="version"></div>
 
 		<script>
+			// set version from query param (provided by main process)
+			         (function () {
+			             const params = new URLSearchParams(window.location.search);
+			             const ver = params.get('version');
+			             const el = document.getElementById('version');
+			             if (el) el.textContent = ver ? 'v' + ver : '';
+			         })();
+
 			const messages = [
 			    'Initializing application...',
 			    'Setting up database...',

@@ -1,6 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { shapeImageRepository } from '@/lib/database/repositories';
 
+export async function GET() {
+    try {
+        const shapes = await shapeImageRepository.getAll();
+        return NextResponse.json(shapes);
+    } catch (error) {
+        console.error('Error fetching shapes:', error);
+        return NextResponse.json(
+            { error: 'Internal server error' },
+            { status: 500 }
+        );
+    }
+}
+
 export async function POST(request: NextRequest) {
     try {
         const body = await request.json();

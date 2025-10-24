@@ -1,40 +1,35 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
-import { Layout } from "@/components/layout/Layout";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { Toaster } from "sonner";
+import type { Metadata } from 'next';
+import { Geist, Geist_Mono } from 'next/font/google';
+import './globals.css';
 
 const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+	variable: '--font-geist-sans',
+	subsets: ['latin'],
 });
 
 const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+	variable: '--font-geist-mono',
+	subsets: ['latin'],
 });
 
 export const metadata: Metadata = {
-  title: "Cognitive Load Measurer",
-  description: "Research tool for cognitive load testing with visual stimuli",
+	title: 'Task Preview - Cognitive Load Measurer',
+	description: 'Fullscreen task preview for cognitive load experiments',
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  return (
-    <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
-      <TooltipProvider>
-          <Layout>{children}</Layout>
-          <Toaster/>
-      </TooltipProvider>
-      </body>
-    </html>
-  );
+export default function TaskPreviewLayout({
+	children,
+}: {
+	children: React.ReactNode;
+}) {
+	// Complete override of root layout for fullscreen experience
+	// No Layout wrapper (no sidebar/header) - pure fullscreen
+	return (
+		<html lang='en'>
+			<body
+				className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+				{children}
+			</body>
+		</html>
+	);
 }

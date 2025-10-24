@@ -12,13 +12,13 @@ export function Layout({ children }: LayoutProps) {
 	const [sidebarOpen, setSidebarOpen] = useState(false);
 
 	return (
-		<div className='min-h-screen bg-background'>
+		<div className='h-screen flex flex-col bg-background'>
 			<Header onMenuClick={() => setSidebarOpen(true)} />
 
-			<div className='flex'>
+			<div className='flex flex-1 overflow-hidden'>
 				{/* Desktop Sidebar */}
 				<aside className='hidden lg:flex lg:w-64 lg:flex-col lg:border-r lg:bg-background'>
-					<div className='flex-1 p-6'>
+					<div className='flex-1 p-6 overflow-y-auto'>
 						<Sidebar />
 					</div>
 				</aside>
@@ -30,7 +30,9 @@ export function Layout({ children }: LayoutProps) {
 				/>
 
 				{/* Main Content */}
-				<main className='flex-1 p-6'>{children}</main>
+				<main className='flex-1 p-6 overflow-y-auto'>
+					<div className='p-6'>{children}</div>
+				</main>
 			</div>
 		</div>
 	);

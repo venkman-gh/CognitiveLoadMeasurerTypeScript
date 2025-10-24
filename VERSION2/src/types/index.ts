@@ -1,87 +1,3 @@
-// Core data models based on the database structure
-
-export interface Researcher {
-  id: string;
-  firstName: string;
-  lastName: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface Experiment {
-  id: string;
-  title: string;
-  description: string;
-  debriefingDescription: string;
-  createdBy: string; // Researcher ID
-  isCompleted: boolean;
-  randomizeTasks: boolean;
-  gridComplexityBaselineSize: number;
-  createdAt: string;
-  updatedAt: string;
-  // Computed fields
-  participantCount?: number;
-  taskCount?: number;
-  gridComplexityScore?: number;
-}
-
-export interface Task {
-  id: string;
-  nr: number;
-  description: string;
-  hexBackgroundColor: string;
-  rows: number;
-  columns: number;
-  solutionRow: number;
-  solutionColumn: number;
-  gridComplexityBaselineSize: number;
-  munznerRankingCsv: string;
-  solutionShapeImageId: string;
-  enableAnimation: boolean;
-  complexityScore: number;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface ShapeImage {
-  id: string;
-  fileName: string;
-  fileExtension: string;
-  data: string; // Base64 encoded SVG data
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface ExperimentTask {
-  id: string;
-  experimentId: string;
-  taskConfigurationId: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface TaskConfigurationShapeImage {
-  id: string;
-  taskConfigurationId: string;
-  shapeImageId: string;
-  rotationSpeed: number;
-  rotateClockwise: boolean;
-  useOrbit: boolean;
-  createdAt: string;
-  updatedAt: string;
-}
-
-// UI-specific types
-export interface TaskWithShapes extends Task {
-  shapes: (TaskConfigurationShapeImage & { shapeImage: ShapeImage })[];
-  solutionShape?: ShapeImage;
-}
-
-export interface ExperimentWithDetails extends Experiment {
-  researcher: Researcher;
-  tasks: TaskWithShapes[];
-}
-
 // Form types for creating/editing
 export interface CreateResearcherForm {
   firstName: string;
@@ -114,20 +30,22 @@ export interface CreateShapeForm {
 }
 
 // Munzner ranking options (based on visual encoding effectiveness)
+// Ordered by effectiveness rank (lower rank = more effective)
 export const MUNZNER_RANKINGS = [
-  "Position",
-  "Length", 
-  "Angle",
-  "Slope",
-  "Area",
-  "Volume",
-  "Density",
-  "Color Saturation",
-  "Color Hue",
-  "Texture",
-  "Connection",
-  "Containment",
-  "Motion"
+  "Position on common scale",        // Rank 1
+  "Spatial Region",                  // Rank 1
+  "Position on unaligned scale",     // Rank 2
+  "Color Hue",                       // Rank 2
+  "Length (1D)",                     // Rank 3
+  "Motion",                          // Rank 3
+  "Tilt / Angle",                    // Rank 4
+  "Shape",                           // Rank 4
+  "Area (2D size)",                  // Rank 5
+  "Depth (3D position)",             // Rank 6
+  "Color luminance",                 // Rank 7
+  "Color saturation",                // Rank 8
+  "Curvature",                       // Rank 9
+  "Volume (3D size)"                 // Rank 10
 ] as const;
 
 export type MunznerRanking = typeof MUNZNER_RANKINGS[number];

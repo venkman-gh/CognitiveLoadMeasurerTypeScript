@@ -1,3 +1,5 @@
+import { ShapeImage } from "./shapeImage";
+
 export interface Task {
     id: string;
     nr: string;
@@ -16,37 +18,34 @@ export interface Task {
     updateAt: string;
 }
 
-export interface TaskWithCounts extends Task {
-    experimentCount: number;
-    participantCount: number;
-    shapeImageCount: number;
-}
+// export interface TaskWithCounts extends Task {
+//     experimentCount: number;
+//     participantCount: number;
+//     shapeImageCount: number;
+// }
 
-export interface TaskWithShapeImage extends Task {
-    shapeImage: {
-        id: string;
-        fileName: string;
-        fileExtension: string;
-    };
-}
-
-export interface TaskWithDetails extends TaskWithCounts {
-    shapeImage: {
-        id: string;
-        fileName: string;
-        fileExtension: string;
-    };
-    experiments: {
-        id: string;
-        title: string;
-    }[];
-}
-
-export interface TaskSummary {
+export interface TaskConfigurationShape {
     id: string;
-    nr: string;
-    description: string;
-    complexityScore: number;
-    experimentCount: number;
-    averagePerformance?: number;
+    shapeImage: ShapeImage;
+    rotationSpeed: number;
+    rotateClockwise: number; // SQLite uses integer for boolean
+    useOrbit: number; // SQLite uses integer for boolean
 }
+
+export interface TaskWithShapes extends Task {
+    defaultShape: ShapeImage;
+    solutionShape: ShapeImage;
+    shapes: TaskConfigurationShape[]; // All non-solution shapes with animation settings
+}
+
+// export interface TaskWithDetails extends TaskWithCounts {
+//     shapeImage: {
+//         id: string;
+//         fileName: string;
+//         fileExtension: string;
+//     };
+//     experiments: {
+//         id: string;
+//         title: string;
+//     }[];
+// }

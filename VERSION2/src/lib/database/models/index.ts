@@ -20,10 +20,7 @@ export type {
 
 export type {
     Task,
-    TaskWithCounts,
-    TaskWithShapeImage,
-    TaskWithDetails,
-    TaskSummary
+    TaskWithShapes
 } from './task';
 
 export type {
