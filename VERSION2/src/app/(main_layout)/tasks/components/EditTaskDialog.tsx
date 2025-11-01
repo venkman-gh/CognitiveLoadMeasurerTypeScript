@@ -10,8 +10,8 @@ import {
 	DialogTitle,
 } from '@/components/ui/dialog';
 import { useState, useEffect } from 'react';
-import { TaskWithShapes } from '@/lib/database/models/task';
-import { Stepper } from '@/components/ui/stepper';
+import { Task } from '@/lib/database/models/task';
+import { Stepper, type StepStatus } from '@/components/ui/stepper';
 import GeneralInfoStep from './AddTaskSteps/GeneralInfoStep';
 import ShapesStep from './AddTaskSteps/ShapesStep';
 import AnimationStep from './AddTaskSteps/AnimationStep';
@@ -20,10 +20,10 @@ import { TaskFormData } from './AddTaskSteps/types';
 import { toast } from 'sonner';
 
 interface EditTaskDialogProps {
-	task: TaskWithShapes;
+	task: Task;
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
-	onTaskUpdated: (updatedTask: TaskWithShapes) => void;
+	onTaskUpdated: (updatedTask: Task) => void;
 }
 
 const STEPS = [
@@ -59,28 +59,16 @@ export default function EditTaskDialog({
 	// Initialize shapes when task or dialog opens
 	useEffect(() => {
 		if (open && task) {
-			// Convert task shapes to form format
-			const shapes =
-				task.shapes?.map(shapeConfig => ({
-					id: shapeConfig.id,
-					shapeImageId: shapeConfig.shapeImage.id,
-					fileName: shapeConfig.shapeImage.fileName,
-					data: shapeConfig.shapeImage.data,
-					rotationSpeed: shapeConfig.rotationSpeed,
-					rotateClockwise: shapeConfig.rotateClockwise === 1,
-					useOrbit: shapeConfig.useOrbit === 1,
-				})) || [];
-
-			// Add solution shape to the list
-			const solutionShape = {
-				id: 'solution-' + task.solutionShape.id,
-				shapeImageId: task.solutionShape.id,
-				fileName: task.solutionShape.fileName,
-				data: task.solutionShape.data,
-				rotationSpeed: 0,
-				rotateClockwise: true,
-				useOrbit: false,
-			};
+			// Convert task shapes to form format (all shapes are already in task.shapes)
+			const shapesFromTask = (task.shapes || []).map(shape => ({
+				id: shape.id,
+				shapeImageId: shape.id,
+				fileName: shape.fileName,
+				data: shape.data,
+				rotationSpeed: shape.rotationSpeed ?? 0,
+				rotateClockwise: shape.rotateClockwise === 1,
+				useOrbit: shape.useOrbit === 1,
+			}));
 
 			setFormData({
 				rows: task.rows,
@@ -90,8 +78,8 @@ export default function EditTaskDialog({
 				hexBackgroundColor: task.hexBackgroundColor,
 				solutionRow: task.solutionRow,
 				solutionColumn: task.solutionColumn,
-				shapes: [solutionShape, ...shapes],
-				solutionShapeId: solutionShape.id,
+				shapes: shapesFromTask,
+				solutionShapeId: task.solutionShapeImageId,
 				enableAnimation: task.enableAnimation === 1,
 			});
 		}
@@ -101,7 +89,8 @@ export default function EditTaskDialog({
 		setFormData(prev => ({ ...prev, ...updates }));
 	};
 
-	const canProceedToStep2 = () => {
+	// Check if step 1 is fully completed
+	const isStep1Complete = () => {
 		return (
 			formData.description.trim() !== '' &&
 			formData.munznerRankingCsv.trim() !== '' &&
@@ -110,11 +99,13 @@ export default function EditTaskDialog({
 		);
 	};
 
-	const canProceedToStep3 = () => {
+	// Check if step 2 is fully completed
+	const isStep2Complete = () => {
 		return formData.shapes.length >= 2 && formData.solutionShapeId !== '';
 	};
 
-	const canProceedToStep4 = () => {
+	// Check if step 3 is complete
+	const isStep3Complete = () => {
 		if (!formData.enableAnimation) return true;
 
 		return formData.shapes.every(
@@ -123,6 +114,85 @@ export default function EditTaskDialog({
 				shape.rotateClockwise !== undefined &&
 				shape.useOrbit !== undefined
 		);
+	};
+
+	// Generate step statuses for the stepper
+	const getStepStatuses = (): Record<number, StepStatus> => {
+		const statuses: Record<number, StepStatus> = {};
+
+		// Step 1 - always accessible when editing
+		if (currentStep === 1) {
+			statuses[1] = 'current';
+		} else if (isStep1Complete()) {
+			statuses[1] = 'completed';
+		} else {
+			statuses[1] = 'partial';
+		}
+
+		// Step 2 - accessible if step 1 complete
+		if (currentStep === 2) {
+			statuses[2] = 'current';
+		} else if (!isStep1Complete()) {
+			statuses[2] = 'locked';
+		} else if (isStep2Complete()) {
+			statuses[2] = 'completed';
+		} else {
+			statuses[2] = 'partial';
+		}
+
+		// Step 3 - accessible if step 2 complete
+		if (currentStep === 3) {
+			statuses[3] = 'current';
+		} else if (!isStep2Complete()) {
+			statuses[3] = 'locked';
+		} else if (isStep3Complete()) {
+			statuses[3] = 'completed';
+		} else {
+			statuses[3] = 'partial';
+		}
+
+		// Step 4 - accessible if step 3 complete
+		if (currentStep === 4) {
+			statuses[4] = 'current';
+		} else if (!isStep3Complete()) {
+			statuses[4] = 'locked';
+		} else {
+			statuses[4] = 'upcoming';
+		}
+
+		return statuses;
+	};
+
+	// Handle step click for navigation
+	const handleStepClick = (stepId: number) => {
+		const statuses = getStepStatuses();
+		const targetStatus = statuses[stepId];
+
+		// Don't allow navigation to locked steps
+		if (targetStatus === 'locked') {
+			if (stepId === 2 && !isStep1Complete()) {
+				toast.error('Please complete Step 1 before proceeding to Step 2');
+			} else if (stepId === 3 && !isStep2Complete()) {
+				toast.error('Please complete Step 2 before proceeding to Step 3');
+			} else if (stepId === 4 && !isStep3Complete()) {
+				toast.error('Please complete Step 3 before proceeding to Step 4');
+			}
+			return;
+		}
+
+		setCurrentStep(stepId);
+	};
+
+	const canProceedToStep2 = () => {
+		return isStep1Complete();
+	};
+
+	const canProceedToStep3 = () => {
+		return isStep2Complete();
+	};
+
+	const canProceedToStep4 = () => {
+		return isStep3Complete();
 	};
 
 	const handleNext = () => {
@@ -206,7 +276,13 @@ export default function EditTaskDialog({
 
 				{/* Progress Stepper */}
 				<div className='pb-6'>
-					<Stepper steps={STEPS} currentStep={currentStep} className='px-12' />
+					<Stepper
+						steps={STEPS}
+						currentStep={currentStep}
+						stepStatuses={getStepStatuses()}
+						onStepClick={handleStepClick}
+						className='px-12'
+					/>
 				</div>
 
 				{/* Step Content */}

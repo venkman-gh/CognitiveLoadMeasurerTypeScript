@@ -1,6 +1,6 @@
 'use client';
 
-import {Button} from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import {
     Dialog,
     DialogClose,
@@ -16,17 +16,17 @@ import {
     formatDate,
     isValidSvg,
 } from '@/lib/utils';
-import {Pencil, Save, Trash2} from 'lucide-react';
-import type {ShapeImage} from '@/lib/database/models';
+import { Pencil, Save, Trash2, Upload } from 'lucide-react';
+import type { ShapeImage } from '@/lib/database/models';
 import SvgPreview from '@/components/shared/SvgPreview';
 import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
 } from '@/components/ui/tooltip';
-import {useState} from 'react';
-import {toast} from 'sonner';
-import {Input} from '@/components/ui/input';
+import { useState } from 'react';
+import { toast } from 'sonner';
+import { Input } from '@/components/ui/input';
 import SvgCodeEditor from '@/components/shared/SvgCodeEditor';
 
 interface ShapeActionDialogProps {
@@ -48,6 +48,20 @@ export default function ShapeActionDialogs({
     const [fileName, setFileName] = useState(shape.fileName);
     const [svgContent, setSvgContent] = useState(decodeSvgData(shape.data));
     const isValidSvgContent = isValidSvg(svgContent);
+
+    function handleDownloadShape(){
+        const blob = new Blob([svgContent.trim()], {type: 'image/svg+xml'})
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+
+        a.href = url;
+        a.download = `${shape.fileName || 'shape'}.svg`;
+        document.body.appendChild(a);
+        a.click();
+
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
 
     async function handleEditShape() {
         if (!fileName.trim()) return toast.error('Please enter a filename');
@@ -122,6 +136,21 @@ export default function ShapeActionDialogs({
 
     return (
         <div className='space-x-2'>
+            {/* Export button */}
+            <Tooltip>
+                <TooltipTrigger asChild>
+                    <Button
+                        variant='ghost'
+                        size='sm'
+                        onClick={handleDownloadShape}>
+                        <Upload/>
+                    </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                    <p>Export shape</p>
+                </TooltipContent>
+            </Tooltip>
+
             {/* Edit button */}
             <Tooltip>
                 <TooltipTrigger asChild>
@@ -133,7 +162,7 @@ export default function ShapeActionDialogs({
                     </Button>
                 </TooltipTrigger>
                 <TooltipContent>
-                    <p>Edit this shape</p>
+                    <p>Edit shape</p>
                 </TooltipContent>
             </Tooltip>
 
@@ -149,12 +178,20 @@ export default function ShapeActionDialogs({
                     </Button>
                 </TooltipTrigger>
                 <TooltipContent>
-                    <p>Delete this shape</p>
+                    <p>Delete shape</p>
                 </TooltipContent>
             </Tooltip>
 
             {/* Edit Dialog */}
-            <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
+            <Dialog
+                open={isEditOpen}
+                onOpenChange={(open) => {
+                    setIsEditOpen(open)
+                    if (!open) {
+                        // setFileName('')
+                        // setSvgContent('')
+                    }
+                }}>
                 <DialogContent>
                     <DialogHeader>
                         <DialogTitle>Edit shape</DialogTitle>
@@ -166,7 +203,7 @@ export default function ShapeActionDialogs({
                         onSubmit={(e) => e.preventDefault()}>
                         {/* Filename */}
                         <div>
-                            <h2 className='text-sm font-medium'>Filename</h2>
+                            <h2 className='text-sm font-medium'>Filename*</h2>
                             <Input
                                 value={fileName}
                                 onChange={e => setFileName(e.target.value)}
@@ -237,11 +274,7 @@ export default function ShapeActionDialogs({
                             <DialogClose asChild>
                                 <Button
                                     disabled={isSubmitting}
-                                    variant='ghost'
-                                    onClick={() => {
-                                        setFileName(shape.fileName);
-                                        setSvgContent(shape.data);
-                                    }}>
+                                    variant='ghost'>
                                     Cancel
                                 </Button>
                             </DialogClose>
@@ -276,7 +309,7 @@ export default function ShapeActionDialogs({
                         <p className='text-sm text-amber-900'>
                             <b>⚠️ Warning:</b>{' '}
                             Deleting this shape will permanently remove it from your
-                            library. Any tasks using this shape may be affected
+                            library. Any tasks using this shape may be affected.
                         </p>
                     </div>
 

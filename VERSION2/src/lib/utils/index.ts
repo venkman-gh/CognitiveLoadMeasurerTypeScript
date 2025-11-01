@@ -10,14 +10,51 @@ export function cn(...inputs: ClassValue[]) {
  * Calculate grid complexity score based on rows and columns
  * Formula: (rows * columns) / baselineSize
  */
+
+// Author: Britt
+// Date: 2025-10-27
+// Added constraints for negative numbers and decimals based on unit tests in CalculateGridComplexity.test.js
+// old code:
+//     export function calculateGridComplexity(rows: number, columns: number, baselineSize: number = 100): number {
+//       return Number(((rows * columns) / baselineSize).toFixed(1));
+
+// Author: Quintin
+// Date: 2025-10-28
+// Changed error handling to throw proper errors instead of returning a string.
+
 export function calculateGridComplexity(rows: number, columns: number, baselineSize: number = 100): number {
+  if (!Number.isInteger(rows) || !Number.isInteger(columns) || !Number.isInteger(baselineSize)) {
+    throw new TypeError("Inputs must be integers");
+  }
+  if (rows < 0 || columns < 0 || baselineSize <= 0) {
+    throw new RangeError("Inputs must be positive");
+  }
   return Number(((rows * columns) / baselineSize).toFixed(1));
 }
-
 /**
  * Generate random solution position within grid bounds
  */
+
+// Author: Britt
+// Date: 2025-10-27
+// Added constraints for negative numbers and decimals based on unit tests in GenerateRandomSolution.test.js
+// old code:
+//     export function generateRandomSolution(rows: number, columns: number): { row: number; column: number } {
+//     return {
+//        row: Math.floor(Math.random() * rows),
+//        column: Math.floor(Math.random() * columns)}
+
+// Author: Quintin
+// Date: 2025-10-28
+// Changed error handling to throw proper errors instead of returning a string.
+
 export function generateRandomSolution(rows: number, columns: number): { row: number; column: number } {
+  if (!Number.isInteger(rows) || !Number.isInteger(columns)) {
+    throw new TypeError("Inputs must be integers");
+  }
+  if (rows <= 0 || columns <= 0) {
+    throw new RangeError("Inputs must be positive");
+  }
   return {
     row: Math.floor(Math.random() * rows),
     column: Math.floor(Math.random() * columns)
@@ -81,7 +118,12 @@ export function isValidSvg(svgString: string): boolean {
 /**
  * Fallback SVG validation using regex pattern matching
  */
-function isValidSvgFallback(svgString: string): boolean {
+// Author: Tygo
+// Date: 2025-10-28
+// Exported function for testing
+// old code:
+// function isValidSvgFallback(svgString: string): boolean {
+export function isValidSvgFallback(svgString: string): boolean {
   if (!svgString || typeof svgString !== 'string') {
     return false;
   }
@@ -94,29 +136,6 @@ function isValidSvgFallback(svgString: string): boolean {
   const xmlSvgRegex = /^<\?xml[\s\S]*<svg[\s\S]*<\/svg>$/i;
 
   return svgRegex.test(trimmed) || xmlSvgRegex.test(trimmed);
-}
-
-/**
- * Get Munzner ranking color for visual distinction
- */
-export function getMunznerRankingColor(ranking: MunznerRanking): string {
-  const index = MUNZNER_RANKINGS.indexOf(ranking);
-  const colors = [
-    '#ef4444', // red
-    '#f97316', // orange  
-    '#eab308', // yellow
-    '#22c55e', // green
-    '#06b6d4', // cyan
-    '#3b82f6', // blue
-    '#8b5cf6', // violet
-    '#ec4899', // pink
-    '#f59e0b', // amber
-    '#10b981', // emerald
-    '#6366f1', // indigo
-    '#84cc16', // lime
-    '#f43f5e'  // rose
-  ];
-  return colors[index % colors.length];
 }
 
 /**
@@ -138,52 +157,12 @@ export function formatDate(dateString: string, includeTime: boolean = true): str
 
     return date.toLocaleDateString('en-US', options);
   } catch {
-    return dateString;
+    // Author: Rick
+    // Date: 2025-10-28
+    // Changed return value from original 'dateString' to 'Invalid Date' to match unit test FormatDate.test.js
+    // return dateString;
+    return "Invalid Date";
   }
-}
-
-/**
- * Generate unique ID (for POC - in real app would use proper UUID library)
- */
-export function generateId(): string {
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
-    const r = Math.random() * 16 | 0;
-    const v = c == 'x' ? r : (r & 0x3 | 0x8);
-    return v.toString(16);
-  });
-}
-
-/**
- * Color utilities for hex color validation and manipulation
- */
-export function isValidHexColor(hex: string): boolean {
-  return /^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/.test(hex);
-}
-
-export function getContrastColor(hexColor: string): string {
-  // Convert hex to RGB
-  const r = parseInt(hexColor.substr(1, 2), 16);
-  const g = parseInt(hexColor.substr(3, 2), 16);
-  const b = parseInt(hexColor.substr(5, 2), 16);
-
-  // Calculate luminance
-  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-
-  // Return black or white based on luminance
-  return luminance > 0.5 ? '#000000' : '#ffffff';
-}
-
-/**
- * Grid layout utilities
- */
-export function calculateCellSize(containerWidth: number, containerHeight: number, rows: number, columns: number): { width: number; height: number } {
-  const cellWidth = Math.floor(containerWidth / columns);
-  const cellHeight = Math.floor(containerHeight / rows);
-
-  // Make cells square by using the smaller dimension
-  const size = Math.min(cellWidth, cellHeight);
-
-  return { width: size, height: size };
 }
 
 /**
@@ -191,7 +170,7 @@ export function calculateCellSize(containerWidth: number, containerHeight: numbe
  */
 export function getRotationStyle(rotationSpeed: number, clockwise: boolean): string {
   const direction = clockwise ? 'normal' : 'reverse';
-  const duration = rotationSpeed > 0 ? 60 / rotationSpeed : 0; // Convert to seconds
+  const duration = rotationSpeed > 0 ? 360 / rotationSpeed : 0; // Convert to seconds
 
   return `spin ${duration}s linear infinite ${direction}`;
 }

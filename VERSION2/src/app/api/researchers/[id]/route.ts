@@ -15,7 +15,7 @@ export async function GET(
             );
         }
 
-        const researcher = await researcherRepository.getByIdWithCounts(id);
+        const researcher = await researcherRepository.getById(id);
 
         if (!researcher) {
             return NextResponse.json(
@@ -103,7 +103,7 @@ export async function PATCH(
         await researcherRepository.update(id, updateData);
 
         // Fetch the updated researcher with counts
-        const updatedResearcher = await researcherRepository.getByIdWithCounts(id);
+        const updatedResearcher = await researcherRepository.getById(id);
 
         if (!updatedResearcher) {
             throw new Error('Failed to fetch updated researcher');

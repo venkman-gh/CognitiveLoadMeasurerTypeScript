@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import { TaskFormData, TaskShape } from './types';
-import TaskGridPreview from '@/components/shared/TaskGridPreview';
+import TaskGrid from '@/components/shared/TaskGrid';
 import { Card } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
-import { Plus, Trash2, Star } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Plus, Trash2, Star, Dices } from 'lucide-react';
 import { ShapeImage } from '@/lib/database/models';
 import {
 	Dialog,
@@ -54,6 +55,12 @@ export default function ShapesStep({
 			shapeImageId: shape.id,
 			fileName: shape.fileName,
 			data: shape.data,
+			// Initialize animation properties if animation is enabled
+			...(formData.enableAnimation && {
+				rotationSpeed: 10,
+				rotateClockwise: true,
+				useOrbit: false,
+			}),
 		};
 
 		const updatedShapes = [...formData.shapes, newShape];
@@ -84,25 +91,122 @@ export default function ShapesStep({
 		updateFormData({ solutionShapeId: shapeId });
 	};
 
-	// Prepare preview data
-	const previewData = {
+	const handleRandomizeSolution = () => {
+		updateFormData({
+			solutionRow: Math.floor(Math.random() * formData.rows),
+			solutionColumn: Math.floor(Math.random() * formData.columns),
+		});
+	};
+
+	const handleFocus = (e: React.FocusEvent<HTMLInputElement>) => {
+		e.target.select();
+	};
+
+	// Build a minimal Task object for preview
+	const taskPreview = {
+		id: 'preview',
+		nr: 'preview',
+		description: formData.description,
+		hexBackgroundColor: formData.hexBackgroundColor,
 		rows: formData.rows,
 		columns: formData.columns,
-		solutionRow: formData.solutionRow,
-		solutionColumn: formData.solutionColumn,
-		hexBackgroundColor: formData.hexBackgroundColor,
-		description: formData.description,
+		solutionRow: formData.solutionRow ?? 0,
+		solutionColumn: formData.solutionColumn ?? 0,
+		gridComplexityBaselineSize: 100,
+		munznerRankingCsv: '',
+		solutionShapeImageId: formData.solutionShapeId ?? '',
+		enableAnimation: formData.enableAnimation ? 1 : 0,
+		complexityScore: 0,
+		createdAt: '',
+		updateAt: '',
 		shapes: formData.shapes.map(s => ({
 			id: s.id,
+			fileName: s.fileName || '',
+			fileExtension: 'svg',
 			data: s.data,
+			createdAt: '',
+			updateAt: '',
+			rotationSpeed: s.rotationSpeed ?? 0,
+			rotateClockwise: s.rotateClockwise ? 1 : 0,
+			useOrbit: s.useOrbit ? 1 : 0,
 		})),
-		solutionShapeId: formData.solutionShapeId,
 	};
 
 	return (
 		<div className='grid grid-cols-2 gap-6'>
 			{/* Left: Shape Selection */}
 			<div className='space-y-4'>
+                {/* Solution Position */}
+                <div>
+                    <div className='flex items-center justify-between'>
+                        <Label>
+                            Solution Position <span className='text-red-500'>*</span>
+                        </Label>
+                        <Button
+                            type='button'
+                            variant='outline'
+                            size='sm'
+                            onClick={handleRandomizeSolution}
+                            className='h-8 gap-2'>
+                            <Dices className='w-4 h-4' />
+                            Randomize
+                        </Button>
+                    </div>
+                    <p className='text-xs text-muted-foreground mb-2'>
+                        The solution shape will appear at this grid position
+                    </p>
+                    <div className='grid grid-cols-2 gap-4'>
+                        <div>
+                            <Label htmlFor='solutionRow' className='text-xs'>
+                                Row (1-{formData.rows})
+                            </Label>
+                            <Input
+                                id='solutionRow'
+                                type='number'
+                                min={1}
+                                max={formData.rows}
+                                value={(formData.solutionRow ?? 0) + 1}
+                                onFocus={handleFocus}
+                                onChange={e =>
+                                    updateFormData({
+                                        solutionRow: Math.max(
+                                            0,
+                                            Math.min(
+                                                formData.rows - 1,
+                                                (parseInt(e.target.value) || 1) - 1
+                                            )
+                                        ),
+                                    })
+                                }
+                            />
+                        </div>
+                        <div>
+                            <Label htmlFor='solutionColumn' className='text-xs'>
+                                Column (1-{formData.columns})
+                            </Label>
+                            <Input
+                                id='solutionColumn'
+                                type='number'
+                                min={1}
+                                max={formData.columns}
+                                value={(formData.solutionColumn ?? 0) + 1}
+                                onFocus={handleFocus}
+                                onChange={e =>
+                                    updateFormData({
+                                        solutionColumn: Math.max(
+                                            0,
+                                            Math.min(
+                                                formData.columns - 1,
+                                                (parseInt(e.target.value) || 1) - 1
+                                            )
+                                        ),
+                                    })
+                                }
+                            />
+                        </div>
+                    </div>
+                </div>
+
 				<div>
 					<Label>
 						Selected Shapes <span className='text-red-500'>*</span>
@@ -112,20 +216,36 @@ export default function ShapesStep({
 						designated cell.
 					</p>
 
-					<div className='space-y-2 max-h-96 overflow-y-auto'>
+					{/* Table-like header */}
+					<div className='grid grid-cols-[80px_1fr_80px_80px] gap-2 px-2 py-1 text-xs font-medium text-muted-foreground border-b'>
+						<div>Preview</div>
+						<div>Name</div>
+						<div className='text-center'>Solution</div>
+						<div className='text-center'>Remove</div>
+					</div>
+
+					{/* Table-like rows */}
+					<div className='space-y-1 max-h-80 overflow-y-auto'>
 						{formData.shapes.map(shape => (
-							<Card
+							<div
 								key={shape.id}
 								className={cn(
-									'p-3 flex items-center gap-3',
+									'grid grid-cols-[80px_1fr_80px_80px] gap-2 items-center p-2 rounded border hover:bg-gray-50 transition-colors',
 									formData.solutionShapeId === shape.id &&
-										'ring-2 ring-yellow-500'
+										'bg-yellow-50 border-yellow-500'
 								)}>
-								<div className='w-12 h-12 border rounded bg-white flex items-center justify-center'>
-									<Svg data={shape.data} className='w-10 h-10' />
+								{/* Preview */}
+								<div className='flex justify-center'>
+									<div className='w-14 h-14 border rounded bg-white flex items-center justify-center'>
+										<Svg data={shape.data} className='w-12 h-12' />
+									</div>
 								</div>
-								<div className='flex-1'>
-									<p className='text-sm font-medium'>{shape.fileName}</p>
+
+								{/* Name */}
+								<div className='min-w-0'>
+									<p className='text-sm font-medium truncate'>
+										{shape.fileName}
+									</p>
 									{formData.solutionShapeId === shape.id && (
 										<p className='text-xs text-yellow-700 flex items-center gap-1'>
 											<Star className='w-3 h-3 fill-yellow-500' />
@@ -133,25 +253,37 @@ export default function ShapesStep({
 										</p>
 									)}
 								</div>
-								<div className='flex gap-1'>
-									{formData.solutionShapeId !== shape.id && (
-										<Button
-											size='sm'
-											variant='ghost'
-											onClick={() => handleSetSolution(shape.id)}
-											title='Set as solution'>
-											<Star className='w-4 h-4' />
-										</Button>
-									)}
+
+								{/* Solution Button */}
+								<div className='flex justify-center'>
+									<Button
+										size='sm'
+										variant='ghost'
+										onClick={() => handleSetSolution(shape.id)}
+										disabled={formData.solutionShapeId === shape.id}
+										title='Set as solution'
+										className='h-8 w-8 p-0'>
+										<Star
+											className={cn(
+												'w-4 h-4',
+												formData.solutionShapeId === shape.id &&
+													'fill-yellow-500 text-yellow-500'
+											)}
+										/>
+									</Button>
+								</div>
+
+								{/* Delete Button */}
+								<div className='flex justify-center'>
 									<Button
 										size='sm'
 										variant='ghost'
 										onClick={() => handleRemoveShape(shape.id)}
-										className='text-red-600 hover:text-red-700'>
+										className='text-red-600 hover:text-red-700 hover:bg-red-50 h-8 w-8 p-0'>
 										<Trash2 className='w-4 h-4' />
 									</Button>
 								</div>
-							</Card>
+							</div>
 						))}
 					</div>
 
@@ -169,13 +301,16 @@ export default function ShapesStep({
 			<div>
 				<Label>Live Preview</Label>
 				<Card className='mt-2 p-4 bg-gray-50'>
-					<TaskGridPreview data={previewData} mode='preview' />
+					<TaskGrid task={taskPreview} mode='preview' />
 				</Card>
 				<p className='text-xs text-muted-foreground mt-2'>
 					{formData.shapes.length} shape(s) added
 					{formData.shapes.length >= 2
 						? ' ✓'
 						: ` (need ${2 - formData.shapes.length} more)`}
+					<br />
+					Solution: Row {(formData.solutionRow ?? 0) + 1}, Column{' '}
+					{(formData.solutionColumn ?? 0) + 1}
 				</p>
 			</div>
 

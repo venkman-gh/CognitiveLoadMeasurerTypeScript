@@ -1,50 +1,11 @@
 import { db } from '@/db';
 import { experiments, experimentTasks, researchers, participantExperiments } from '@/db/schema';
 import { eq, count, and } from 'drizzle-orm';
-import { Experiment, ExperimentWithCounts, ExperimentWithResearcher } from '../models/experiment';
+import { Experiment } from '../models/experiment';
 import { randomUUID } from 'crypto';
 
 class ExperimentRepository {
     async getAll(): Promise<Experiment[]> {
-        try {
-            const data = await db.select().from(experiments).orderBy(experiments.createdAt);
-            return data;
-        } catch (error) {
-            console.error('Error fetching experiments:', error);
-            throw error;
-        }
-    }
-
-    async getAllWithCounts(): Promise<ExperimentWithCounts[]> {
-        try {
-            // Get experiments with task and participant counts
-            const data = await db.select({
-                id: experiments.id,
-                title: experiments.title,
-                description: experiments.description,
-                debriefingDescription: experiments.debriefingDescription,
-                createdBy: experiments.createdBy,
-                isCompleted: experiments.isCompleted,
-                randomizeTasks: experiments.randomizeTasks,
-                gridComplexityBaselineSize: experiments.gridComplexityBaselineSize,
-                createdAt: experiments.createdAt,
-                taskCount: count(experimentTasks.id), // Count from junction table
-                participantCount: count(participantExperiments.id) // Count from junction table
-            })
-                .from(experiments)
-                .leftJoin(experimentTasks, eq(experiments.id, experimentTasks.experimentId))
-                .leftJoin(participantExperiments, eq(experiments.id, participantExperiments.experimentId))
-                .groupBy(experiments.id)
-                .orderBy(experiments.createdAt);
-
-            return data;
-        } catch (error) {
-            console.error('Error fetching experiments with counts:', error);
-            throw error;
-        }
-    }
-
-    async getAllWithResearcher(): Promise<ExperimentWithResearcher[]> {
         try {
             const data = await db.select({
                 id: experiments.id,
@@ -85,11 +46,9 @@ class ExperimentRepository {
                 researcher: {
                     id: row.researcherId,
                     firstName: row.researcherFirstName,
-                    lastName: row.researcherLastName,
-                    email: `${row.researcherFirstName}@example.com`, // Placeholder email
-                    institution: 'Not specified' // Placeholder institution
+                    lastName: row.researcherLastName
                 }
-            }));
+            })) as Experiment[];
         } catch (error) {
             console.error('Error fetching experiments with researchers:', error);
             throw error;
@@ -97,16 +56,6 @@ class ExperimentRepository {
     }
 
     async getById(id: string): Promise<Experiment | null> {
-        try {
-            const data = await db.select().from(experiments).where(eq(experiments.id, id)).limit(1);
-            return data[0] || null;
-        } catch (error) {
-            console.error('Error fetching experiment by ID:', error);
-            throw error;
-        }
-    }
-
-    async getByIdWithCounts(id: string): Promise<ExperimentWithCounts | null> {
         try {
             const data = await db.select({
                 id: experiments.id,
@@ -245,4 +194,4 @@ class ExperimentRepository {
 
 export const experimentRepository = new ExperimentRepository();
 export default ExperimentRepository;
-export type { Experiment, ExperimentWithCounts, ExperimentWithResearcher } from '../models/experiment';
+export type { Experiment } from '../models/experiment';

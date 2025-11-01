@@ -17,7 +17,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import type {ResearcherWithCounts} from '@/lib/database/models';
+import type {Researcher} from '@/lib/database/models';
 import {formatDate} from '@/lib/utils';
 import AddResearcherDialog from '@/app/(main_layout)/researchers/components/AddResearcherDialog';
 import ResearcherActionDialogs from '@/app/(main_layout)/researchers/components/ResearcherActionDialogs';
@@ -25,22 +25,22 @@ import {Search} from "lucide-react";
 import {Input} from "@/components/ui/input";
 
 interface ResearchersClientProps {
-    initialResearchers: ResearcherWithCounts[];
+    initialResearchers: Researcher[];
 }
 
 export default function ResearchersClient({initialResearchers}: ResearchersClientProps) {
-    const [researchers, setResearchers] = useState<ResearcherWithCounts[]>(initialResearchers);
+    const [researchers, setResearchers] = useState<Researcher[]>(initialResearchers);
     const [searchTerm, setSearchTerm] = useState('');
     const filteredResearchers = researchers.filter(researcher =>
         researcher.firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
         researcher.lastName.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
-    function handleResearcherAdded(newResearcher: ResearcherWithCounts) {
+    function handleResearcherAdded(newResearcher: Researcher) {
         setResearchers(prev => [...prev, newResearcher]);
     }
 
-    function handleResearcherUpdated(updatedResearcher: ResearcherWithCounts) {
+    function handleResearcherUpdated(updatedResearcher: Researcher) {
         setResearchers(prev =>
             prev.map(researcher =>
                 researcher.id === updatedResearcher.id ? updatedResearcher : researcher
@@ -48,7 +48,7 @@ export default function ResearchersClient({initialResearchers}: ResearchersClien
         )
     }
 
-    function handleResearcherDeleted(deletedResearcher: ResearcherWithCounts) {
+    function handleResearcherDeleted(deletedResearcher: Researcher) {
         setResearchers(prev =>
             prev.filter(researcher => researcher.id !== deletedResearcher.id)
         );

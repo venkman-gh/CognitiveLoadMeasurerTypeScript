@@ -14,13 +14,38 @@ interface ShapeData {
     useOrbit?: boolean;
 }
 
+export async function GET(
+    request: Request,
+    context: { params: Promise<{ id: string }> }
+) {
+    try {
+        const {id: taskId} = await context.params;
+        const taskWithShapes = await taskRepository.getById(taskId);
+
+        if (!taskWithShapes) {
+            return NextResponse.json(
+                {error: 'Task not found'},
+                {status: 404}
+            );
+        }
+
+        return NextResponse.json(taskWithShapes, {status: 200});
+    } catch (error) {
+        console.error('Error fetching task:', error);
+        return NextResponse.json(
+            {error: 'Internal server error'},
+            {status: 500}
+        );
+    }
+}
+
 export async function PUT(
     request: Request,
     context: { params: Promise<{ id: string }> }
 ) {
     try {
         const body = await request.json();
-        const { id: taskId } = await context.params;
+        const {id: taskId} = await context.params;
 
         // Validate required fields
         if (
@@ -31,8 +56,8 @@ export async function PUT(
             !body.solutionShapeId
         ) {
             return NextResponse.json(
-                { error: 'Missing required fields' },
-                { status: 400 }
+                {error: 'Missing required fields'},
+                {status: 400}
             );
         }
 
@@ -42,8 +67,8 @@ export async function PUT(
         );
         if (!solutionShape) {
             return NextResponse.json(
-                { error: 'Solution shape not found' },
-                { status: 400 }
+                {error: 'Solution shape not found'},
+                {status: 400}
             );
         }
 
@@ -85,7 +110,7 @@ export async function PUT(
             .map((s: string) => s.trim())
             .filter(Boolean) as MunznerRanking[];
         const maxRank = 10;
-        const ranks = selectedRankings.map(r => munznerRankMap[r] || 0);
+        const ranks = selectedRankings.map(r => munznerRankMap[r.label] || 0);
         const averageRank = ranks.length > 0 ? ranks.reduce((a, b) => a + b, 0) / ranks.length : 0;
         const encodingComplexity = maxRank > 0 ? averageRank / maxRank : 0;
 
@@ -116,12 +141,8 @@ export async function PUT(
         await db.delete(taskConfigurationShapeImages)
             .where(eq(taskConfigurationShapeImages.taskConfigurationId, taskId));
 
-        // Add updated shapes to taskConfigurationShapeImages (excluding solution shape)
-        const otherShapes = body.shapes.filter(
-            (s: ShapeData) => s.id !== body.solutionShapeId
-        );
-
-        for (const shape of otherShapes) {
+        // Add ALL shapes to taskConfigurationShapeImages (including solution shape)
+        for (const shape of body.shapes) {
             await db.insert(taskConfigurationShapeImages).values({
                 id: randomUUID(),
                 taskConfigurationId: taskId,
@@ -135,14 +156,14 @@ export async function PUT(
         }
 
         // Fetch the complete task with shapes
-        const taskWithShapes = await taskRepository.getByIdWithShapes(taskId);
+        const taskWithShapes = await taskRepository.getById(taskId);
 
         return NextResponse.json(taskWithShapes);
     } catch (error) {
         console.error('Error updating task:', error);
         return NextResponse.json(
-            { error: 'Internal server error' },
-            { status: 500 }
+            {error: 'Internal server error'},
+            {status: 500}
         );
     }
 }
@@ -152,24 +173,24 @@ export async function DELETE(
     context: { params: Promise<{ id: string }> }
 ) {
     try {
-        const { id: taskId } = await context.params;
+        const {id: taskId} = await context.params;
 
         // Delete the task (cascade will handle related records)
         const deleted = await taskRepository.delete(taskId);
 
         if (!deleted) {
             return NextResponse.json(
-                { error: 'Task not found' },
-                { status: 404 }
+                {error: 'Task not found'},
+                {status: 404}
             );
         }
 
-        return NextResponse.json({ success: true });
+        return NextResponse.json({success: true});
     } catch (error) {
         console.error('Error deleting task:', error);
         return NextResponse.json(
-            { error: 'Internal server error' },
-            { status: 500 }
+            {error: 'Internal server error'},
+            {status: 500}
         );
     }
 }

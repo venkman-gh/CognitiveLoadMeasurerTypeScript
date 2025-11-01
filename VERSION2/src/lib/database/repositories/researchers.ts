@@ -1,21 +1,11 @@
 import { db } from '@/db';
 import { researchers, experiments } from '@/db/schema';
 import { eq, count } from 'drizzle-orm';
-import { Researcher, ResearcherWithCounts, ResearcherSummary } from '../models/researcher';
+import { Researcher } from '../models/researcher';
 import { randomUUID } from 'crypto';
 
 export class ResearcherRepository {
     async getAll(): Promise<Researcher[]> {
-        try {
-            const data = await db.select().from(researchers).orderBy(researchers.createdAt);
-            return data;
-        } catch (error) {
-            console.error('Error fetching researchers:', error);
-            throw error;
-        }
-    }
-
-    async getAllWithCounts(): Promise<ResearcherWithCounts[]> {
         try {
             const data = await db.select({
                 id: researchers.id,
@@ -37,46 +27,7 @@ export class ResearcherRepository {
         }
     }
 
-    async getSummaries(): Promise<ResearcherSummary[]> {
-        try {
-            const data = await db.select({
-                id: researchers.id,
-                firstName: researchers.firstName,
-                lastName: researchers.lastName,
-                totalExperiments: count(experiments.id)
-            })
-                .from(researchers)
-                .leftJoin(experiments, eq(researchers.id, experiments.createdBy))
-                .groupBy(researchers.id)
-                .orderBy(researchers.firstName);
-
-            // Transform the data to match the interface
-            return data.map(row => ({
-                id: row.id,
-                fullName: `${row.firstName} ${row.lastName}`,
-                firstName: row.firstName,
-                lastName: row.lastName,
-                experimentCount: row.totalExperiments,
-                completedExperiments: 0, // Would need separate query for accurate count
-                activeExperiments: row.totalExperiments
-            }));
-        } catch (error) {
-            console.error('Error fetching researcher summaries:', error);
-            throw error;
-        }
-    }
-
     async getById(id: string): Promise<Researcher | null> {
-        try {
-            const data = await db.select().from(researchers).where(eq(researchers.id, id)).limit(1);
-            return data[0] || null;
-        } catch (error) {
-            console.error('Error fetching researcher by ID:', error);
-            throw error;
-        }
-    }
-
-    async getByIdWithCounts(id: string): Promise<ResearcherWithCounts | null> {
         try {
             const data = await db.select({
                 id: researchers.id,
@@ -99,7 +50,7 @@ export class ResearcherRepository {
         }
     }
 
-    async create(researcher: Omit<Researcher, 'id' | 'createdAt' | 'updateAt'>): Promise<string> {
+    async create(researcher: Omit<Researcher, 'id' | 'createdAt' | 'updateAt' | 'experimentCount'>): Promise<string> {
         try {
             const newId = randomUUID();
             const now = new Date().toISOString();

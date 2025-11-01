@@ -5,19 +5,14 @@ export interface ShapeImage {
     data: string; // Base64 encoded string
     createdAt: string;
     updateAt: string;
-}
 
-export interface ShapeImageWithCounts extends ShapeImage {
-    taskCount: number;
-    configurationCount: number;
-    fileSize: number;
-}
+    // Optional fields populated in different contexts
+    taskCount?: number;
+    configurationCount?: number;
+    fileSize?: number;
 
-export interface ShapeImageSummary {
-    id: string;
-    fileName: string;
-    fileExtension: string;
-    fileSize: number;
-    taskCount: number;
-    usageCount: number;
+    // Animation properties (populated when fetched as part of task configuration)
+    rotationSpeed?: number;
+    rotateClockwise?: number; // SQLite uses integer for boolean
+    useOrbit?: number; // SQLite uses integer for boolean
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import { TaskFormData } from './types';
-import TaskGridPreview from '@/components/shared/TaskGridPreview';
+import TaskGrid from '@/components/shared/TaskGrid';
 import { Card } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
@@ -13,23 +13,34 @@ interface ConfirmationStepProps {
 }
 
 export default function ConfirmationStep({ formData }: ConfirmationStepProps) {
-	// Prepare preview data
-	const previewData = {
+	// Build a minimal Task object for preview
+	const taskPreview = {
+		id: 'preview',
+		nr: 'preview',
+		description: formData.description,
+		hexBackgroundColor: formData.hexBackgroundColor,
 		rows: formData.rows,
 		columns: formData.columns,
-		solutionRow: formData.solutionRow,
-		solutionColumn: formData.solutionColumn,
-		hexBackgroundColor: formData.hexBackgroundColor,
-		description: formData.description,
+		solutionRow: formData.solutionRow ?? 0,
+		solutionColumn: formData.solutionColumn ?? 0,
+		gridComplexityBaselineSize: 100,
+		munznerRankingCsv: '',
+		solutionShapeImageId: formData.solutionShapeId ?? '',
+		enableAnimation: formData.enableAnimation ? 1 : 0,
+		complexityScore: 0,
+		createdAt: '',
+		updateAt: '',
 		shapes: formData.shapes.map(s => ({
 			id: s.id,
+			fileName: s.fileName || '',
+			fileExtension: 'svg',
 			data: s.data,
-			rotationSpeed: s.rotationSpeed,
-			rotateClockwise: s.rotateClockwise,
-			useOrbit: s.useOrbit,
+			createdAt: '',
+			updateAt: '',
+			rotationSpeed: s.rotationSpeed ?? 0,
+			rotateClockwise: s.rotateClockwise ? 1 : 0,
+			useOrbit: s.useOrbit ? 1 : 0,
 		})),
-		solutionShapeId: formData.solutionShapeId,
-		enableAnimation: formData.enableAnimation,
 	};
 
 	return (
@@ -120,13 +131,21 @@ export default function ConfirmationStep({ formData }: ConfirmationStepProps) {
 					{/* Animation Info */}
 					<Card className='p-4'>
 						<h4 className='font-medium mb-3 flex items-center gap-2'>
-							<Check className='w-4 h-4 text-green-600' />
+							<Check
+								className={`w-4 h-4 ${
+									formData.enableAnimation ? 'text-green-600' : 'text-gray-400'
+								}`}
+							/>
 							Animation
+							{!formData.enableAnimation && (
+								<span className='text-xs text-muted-foreground font-normal ml-1'>
+									(disabled)
+								</span>
+							)}
 						</h4>
 						{formData.enableAnimation ? (
 							<div className='space-y-2'>
-								<Badge variant='default'>Enabled</Badge>
-								<div className='text-xs space-y-1 mt-2'>
+								<div className='text-xs space-y-1'>
 									{formData.shapes.map(shape => (
 										<div key={shape.id} className='flex justify-between'>
 											<span className='text-muted-foreground'>
@@ -142,7 +161,9 @@ export default function ConfirmationStep({ formData }: ConfirmationStepProps) {
 								</div>
 							</div>
 						) : (
-							<Badge variant='outline'>Disabled</Badge>
+							<p className='text-sm text-muted-foreground'>
+								No animation configured for this task
+							</p>
 						)}
 					</Card>
 				</div>
@@ -151,11 +172,17 @@ export default function ConfirmationStep({ formData }: ConfirmationStepProps) {
 				<div>
 					<Label>Final Preview</Label>
 					<Card className='mt-2 p-4 bg-gray-50'>
-						<TaskGridPreview data={previewData} mode='preview' showSolution />
+						<TaskGrid
+							task={taskPreview}
+							mode='preview'
+							showSolution
+							animated={formData.enableAnimation}
+						/>
 					</Card>
 					<p className='text-xs text-muted-foreground mt-2'>
 						Preview showing solution shape at position ({formData.solutionRow},{' '}
 						{formData.solutionColumn})
+						{formData.enableAnimation && ' with animation'}
 					</p>
 				</div>
 			</div>

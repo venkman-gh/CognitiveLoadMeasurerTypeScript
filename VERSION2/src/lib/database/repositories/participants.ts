@@ -1,21 +1,11 @@
 import { db } from '@/db';
 import { participants, participantExperiments, experiments, participantTasks } from '@/db/schema';
 import { eq, count, and } from 'drizzle-orm';
-import { Participant, ParticipantWithCounts, ParticipantWithExperiments, ParticipantExperiment } from '../models/participant';
+import { Participant } from '../models/participant';
 import { randomUUID } from 'crypto';
 
 class ParticipantRepository {
     async getAll(): Promise<Participant[]> {
-        try {
-            const data = await db.select().from(participants).orderBy(participants.createdAt);
-            return data;
-        } catch (error) {
-            console.error('Error fetching participants:', error);
-            throw error;
-        }
-    }
-
-    async getAllWithCounts(): Promise<ParticipantWithCounts[]> {
         try {
             const data = await db.select({
                 id: participants.id,
@@ -40,16 +30,6 @@ class ParticipantRepository {
 
     async getById(id: string): Promise<Participant | null> {
         try {
-            const data = await db.select().from(participants).where(eq(participants.id, id)).limit(1);
-            return data[0] || null;
-        } catch (error) {
-            console.error('Error fetching participant by ID:', error);
-            throw error;
-        }
-    }
-
-    async getByIdWithExperiments(id: string): Promise<ParticipantWithExperiments | null> {
-        try {
             // First get the participant with counts
             const participantData = await db.select({
                 id: participants.id,
@@ -72,8 +52,14 @@ class ParticipantRepository {
             const experimentsData = await db.select({
                 id: experiments.id,
                 title: experiments.title,
+                description: experiments.description,
+                debriefingDescription: experiments.debriefingDescription,
+                createdBy: experiments.createdBy,
                 isCompleted: experiments.isCompleted,
-                participatedAt: participantExperiments.createdAt
+                randomizeTasks: experiments.randomizeTasks,
+                gridComplexityBaselineSize: experiments.gridComplexityBaselineSize,
+                createdAt: experiments.createdAt,
+                updatedAt: experiments.updateAt
             })
                 .from(participantExperiments)
                 .innerJoin(experiments, eq(participantExperiments.experimentId, experiments.id))
@@ -175,7 +161,7 @@ class ParticipantRepository {
         }
     }
 
-    async getParticipantExperiments(participantId: string): Promise<ParticipantExperiment[]> {
+    async getParticipantExperiments(participantId: string) {
         try {
             const data = await db.select()
                 .from(participantExperiments)
@@ -205,6 +191,130 @@ class ParticipantRepository {
             return data;
         } catch (error) {
             console.error('Error fetching experiment participants:', error);
+            throw error;
+        }
+    }
+
+    /**
+     * Check if participant name exists for a specific experiment
+     */
+    async isNameUniqueInExperiment(name: string, experimentId: string): Promise<boolean> {
+        try {
+            const result = await db
+                .select({ id: participants.id })
+                .from(participants)
+                .innerJoin(
+                    participantExperiments,
+                    eq(participants.id, participantExperiments.participantId)
+                )
+                .where(
+                    and(
+                        eq(participants.name, name),
+                        eq(participantExperiments.experimentId, experimentId)
+                    )
+                )
+                .limit(1);
+
+            return result.length === 0;
+        } catch (error) {
+            console.error('Error checking participant name uniqueness:', error);
+            throw error;
+        }
+    }
+
+    /**
+     * Create participant and link to experiment in one transaction
+     */
+    async createWithExperiment(name: string, experimentId: string): Promise<{ participantId: string; participantExperimentId: string }> {
+        try {
+            const participantId = randomUUID();
+            const participantExperimentId = randomUUID();
+            const now = new Date().toISOString();
+
+            // Insert participant
+            await db.insert(participants).values({
+                id: participantId,
+                name,
+                createdAt: now,
+                updateAt: now,
+            });
+
+            // Link to experiment
+            await db.insert(participantExperiments).values({
+                id: participantExperimentId,
+                participantId,
+                experimentId,
+                createdAt: now,
+                updateAt: now,
+            });
+
+            return { participantId, participantExperimentId };
+        } catch (error) {
+            console.error('Error creating participant with experiment:', error);
+            throw error;
+        }
+    }
+
+    /**
+     * Record a completed task
+     */
+    async recordTaskCompletion(data: {
+        participantExperimentId: string;
+        taskConfigurationId: string;
+        windowWidth: number;
+        windowHeight: number;
+        duration: string;
+        dateTime: string;
+        nrOfClicks: number;
+    }): Promise<string> {
+        try {
+            const taskId = randomUUID();
+            const now = new Date().toISOString();
+
+            // Get participantId from participantExperimentId
+            const participantExperiment = await db
+                .select({ participantId: participantExperiments.participantId })
+                .from(participantExperiments)
+                .where(eq(participantExperiments.id, data.participantExperimentId))
+                .limit(1);
+
+            const participantId = participantExperiment[0]?.participantId || '';
+
+            await db.insert(participantTasks).values({
+                id: taskId,
+                participantExperimentId: data.participantExperimentId,
+                taskConfigurationId: data.taskConfigurationId,
+                windowWidth: data.windowWidth,
+                windowHeight: data.windowHeight,
+                dateTime: data.dateTime,
+                duration: data.duration,
+                nrOfClicks: data.nrOfClicks,
+                participantId: participantId,
+                participantTaskRecordedDataId: '', // Optional
+                createdAt: now,
+                updateAt: now,
+            });
+
+            return taskId;
+        } catch (error) {
+            console.error('Error recording task completion:', error);
+            throw error;
+        }
+    }
+
+    /**
+     * Get completed tasks for a participant experiment
+     */
+    async getCompletedTaskIds(participantExperimentId: string): Promise<string[]> {
+        try {
+            const result = await db
+                .select({ taskId: participantTasks.taskConfigurationId })
+                .from(participantTasks)
+                .where(eq(participantTasks.participantExperimentId, participantExperimentId));
+
+            return result.map(r => r.taskId);
+        } catch (error) {
+            console.error('Error fetching completed tasks:', error);
             throw error;
         }
     }

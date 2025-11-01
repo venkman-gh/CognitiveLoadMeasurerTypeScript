@@ -3,10 +3,8 @@
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { TaskFormData } from './types';
-import TaskGridPreview from '@/components/shared/TaskGridPreview';
+import TaskGrid from '@/components/shared/TaskGrid';
 import { Card } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Dices } from 'lucide-react';
 import { MUNZNER_RANKINGS } from '@/types';
 import { Checkbox } from '@/components/ui/checkbox';
 
@@ -24,13 +22,6 @@ export default function GeneralInfoStep({
 		? formData.munznerRankingCsv.split(',').map(r => r.trim())
 		: [];
 
-	const handleRandomizeSolution = () => {
-		updateFormData({
-			solutionRow: Math.floor(Math.random() * formData.rows),
-			solutionColumn: Math.floor(Math.random() * formData.columns),
-		});
-	};
-
 	const handleMunznerToggle = (ranking: string, checked: boolean) => {
 		let updatedRankings: string[];
 		if (checked) {
@@ -41,19 +32,38 @@ export default function GeneralInfoStep({
 		updateFormData({ munznerRankingCsv: updatedRankings.join(', ') });
 	};
 
-	// Prepare preview data
-	const previewData = {
+	const handleFocus = (e: React.FocusEvent<HTMLInputElement>) => {
+		e.target.select();
+	};
+
+	// Build a minimal Task object for preview
+	const taskPreview = {
+		id: 'preview',
+		nr: 'preview',
+		description: formData.description,
+		hexBackgroundColor: formData.hexBackgroundColor,
 		rows: formData.rows,
 		columns: formData.columns,
-		solutionRow: formData.solutionRow,
-		solutionColumn: formData.solutionColumn,
-		hexBackgroundColor: formData.hexBackgroundColor,
-		description: formData.description,
+		solutionRow: formData.solutionRow ?? 0,
+		solutionColumn: formData.solutionColumn ?? 0,
+		gridComplexityBaselineSize: 100,
+		munznerRankingCsv: '',
+		solutionShapeImageId: formData.solutionShapeId ?? '',
+		enableAnimation: formData.enableAnimation ? 1 : 0,
+		complexityScore: 0,
+		createdAt: '',
+		updateAt: '',
 		shapes: formData.shapes.map(s => ({
 			id: s.id,
+			fileName: s.fileName || '',
+			fileExtension: 'svg',
 			data: s.data,
+			createdAt: '',
+			updateAt: '',
+			rotationSpeed: s.rotationSpeed ?? 0,
+			rotateClockwise: s.rotateClockwise ? 1 : 0,
+			useOrbit: s.useOrbit ? 1 : 0,
 		})),
-		solutionShapeId: formData.solutionShapeId,
 	};
 
 	return (
@@ -83,6 +93,7 @@ export default function GeneralInfoStep({
 							min={1}
 							max={20}
 							value={formData.rows}
+							onFocus={handleFocus}
 							onChange={e =>
 								updateFormData({ rows: parseInt(e.target.value) || 1 })
 							}
@@ -98,70 +109,11 @@ export default function GeneralInfoStep({
 							min={1}
 							max={20}
 							value={formData.columns}
+							onFocus={handleFocus}
 							onChange={e =>
 								updateFormData({ columns: parseInt(e.target.value) || 1 })
 							}
 						/>
-					</div>
-				</div>
-
-				<div>
-					<div className='flex items-center justify-between mb-2'>
-						<Label>Solution Position</Label>
-						<Button
-							type='button'
-							variant='outline'
-							size='sm'
-							onClick={handleRandomizeSolution}
-							className='h-8 gap-2'>
-							<Dices className='w-4 h-4' />
-							Randomize
-						</Button>
-					</div>
-					<div className='grid grid-cols-2 gap-4'>
-						<div>
-							<Label htmlFor='solutionRow' className='text-xs'>
-								Row (0-{formData.rows - 1})
-							</Label>
-							<Input
-								id='solutionRow'
-								type='number'
-								min={0}
-								max={formData.rows - 1}
-								value={formData.solutionRow}
-								onChange={e =>
-									updateFormData({
-										solutionRow: Math.max(
-											0,
-											Math.min(formData.rows - 1, parseInt(e.target.value) || 0)
-										),
-									})
-								}
-							/>
-						</div>
-						<div>
-							<Label htmlFor='solutionColumn' className='text-xs'>
-								Column (0-{formData.columns - 1})
-							</Label>
-							<Input
-								id='solutionColumn'
-								type='number'
-								min={0}
-								max={formData.columns - 1}
-								value={formData.solutionColumn}
-								onChange={e =>
-									updateFormData({
-										solutionColumn: Math.max(
-											0,
-											Math.min(
-												formData.columns - 1,
-												parseInt(e.target.value) || 0
-											)
-										),
-									})
-								}
-							/>
-						</div>
 					</div>
 				</div>
 
@@ -175,18 +127,23 @@ export default function GeneralInfoStep({
 					<Card className='p-3 max-h-48 overflow-y-auto'>
 						<div className='space-y-2'>
 							{MUNZNER_RANKINGS.map(ranking => (
-								<div key={ranking} className='flex items-center space-x-2'>
+								<div
+									key={ranking.label}
+									className='flex items-center space-x-2'>
 									<Checkbox
-										id={`munzner-${ranking}`}
-										checked={selectedRankings.includes(ranking)}
+										id={`munzner-${ranking.label}`}
+										checked={selectedRankings.includes(ranking.label)}
 										onCheckedChange={checked =>
-											handleMunznerToggle(ranking, checked as boolean)
+											handleMunznerToggle(ranking.label, checked as boolean)
 										}
 									/>
 									<Label
-										htmlFor={`munzner-${ranking}`}
-										className='text-sm cursor-pointer flex-1'>
-										{ranking}
+										htmlFor={`munzner-${ranking.label}`}
+										className='text-sm cursor-pointer flex-1 justify-between'>
+										<div className='font-medium'>{ranking.label}</div>
+										<div className='text-xs text-muted-foreground'>
+											{ranking.description}
+										</div>
 									</Label>
 								</div>
 							))}
@@ -224,7 +181,7 @@ export default function GeneralInfoStep({
 				<Label>Live Preview</Label>
 				<Card className='mt-2 p-4 bg-gray-50'>
 					{formData.shapes.length > 0 ? (
-						<TaskGridPreview data={previewData} mode='preview' />
+						<TaskGrid task={taskPreview} mode='preview' />
 					) : (
 						<div className='flex items-center justify-center h-64 text-sm text-muted-foreground'>
 							Preview will appear after adding shapes in the next step
@@ -232,8 +189,7 @@ export default function GeneralInfoStep({
 					)}
 				</Card>
 				<p className='text-xs text-muted-foreground mt-2'>
-					Grid: {formData.rows} × {formData.columns} | Solution: (
-					{formData.solutionRow}, {formData.solutionColumn})
+					Grid: {formData.rows} × {formData.columns}
 				</p>
 			</div>
 		</div>

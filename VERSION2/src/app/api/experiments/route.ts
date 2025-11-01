@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { experimentRepository, researcherRepository } from '@/lib/database/repositories';
+import type { Task } from "@/lib/database/models";
 
 export async function GET() {
     try {
-        const experiments = await experimentRepository.getAllWithResearcher();
+        const experiments = await experimentRepository.getAll();
         return NextResponse.json(experiments, { status: 200 });
     } catch (error) {
         console.error('Error fetching experiments:', error);
@@ -24,7 +25,7 @@ export async function POST(request: NextRequest) {
             createdBy,
             randomizeTasks,
             isCompleted,
-            gridComplexityBaselineSize,
+            tasks
         } = body;
 
         // Validate required fields
@@ -61,6 +62,19 @@ export async function POST(request: NextRequest) {
             );
         }
 
+        // Ensure tasks is an array of Task
+        const taskObjects: Task[] = Array.isArray(tasks) ? tasks : [];
+
+        // Determine the maximum gridComplexityBaselineSize among the tasks
+        let gridBaselineSize = 0;
+        for (const task of taskObjects) {
+            const taskGridSize = task.rows * task.columns;
+
+            if (taskGridSize > gridBaselineSize){
+                gridBaselineSize = taskGridSize;
+            }
+        }
+
         // Create the experiment record
         const experimentId = await experimentRepository.create({
             title: trimmedTitle,
@@ -69,11 +83,11 @@ export async function POST(request: NextRequest) {
             createdBy,
             randomizeTasks: randomizeTasks ? 1 : 0,
             isCompleted: isCompleted ? 1 : 0,
-            gridComplexityBaselineSize: gridComplexityBaselineSize || 3,
+            gridComplexityBaselineSize: gridBaselineSize
         });
 
         // Fetch the created experiment with researcher details
-        const newExperiment = await experimentRepository.getByIdWithCounts(experimentId);
+        const newExperiment = await experimentRepository.getById(experimentId);
 
         if (!newExperiment) {
             throw new Error('Failed to fetch created experiment');
@@ -90,6 +104,11 @@ export async function POST(request: NextRequest) {
                 institution: 'Not specified',
             },
         };
+
+        // Add tasks to the experiment if taskIds are provided
+        for (const task of taskObjects) {
+            await experimentRepository.addTaskToExperiment(experimentId, task.id);
+        }
 
         return NextResponse.json(experimentWithResearcher, { status: 201 });
     } catch (error) {

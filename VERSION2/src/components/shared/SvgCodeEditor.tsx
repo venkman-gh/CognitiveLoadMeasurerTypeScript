@@ -38,7 +38,9 @@ export default function SvgCodeEditor({
 				borderRadius: '6px',
 			},
 			'.cm-scroller': {
-				fontFamily:
+                overflow: 'auto',
+                maxHeight: '200px',
+                fontFamily:
 					'ui-monospace, SFMono-Regular, "SF Mono", Consolas, "Liberation Mono", Menlo, monospace',
 			},
 		}),

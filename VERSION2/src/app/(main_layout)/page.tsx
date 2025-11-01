@@ -10,9 +10,12 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
 	experimentRepository,
-	type ExperimentWithCounts,
+	type Experiment,
 } from '@/lib/database/repositories/experiments';
-import { Users, Shapes, FlaskConical, CheckSquare, Plus } from 'lucide-react';
+import { researcherRepository } from '@/lib/database/repositories/researchers';
+import { taskRepository } from '@/lib/database/repositories/tasks';
+import { Users, Shapes, FlaskConical, CheckSquare } from 'lucide-react';
+import QuickActions from './components/QuickActions';
 
 const itemCards = [
 	{
@@ -41,13 +44,15 @@ const itemCards = [
 		name: 'Shapes',
 		href: '/shapes',
 		icon: Shapes,
-		color: 'bg-green-100 bg:hover:bg-green-200',
+		color: 'bg-green-100 hover:bg-green-200',
 	},
 ];
 
 export default async function Home() {
-	const experiments: ExperimentWithCounts[] =
-		await experimentRepository.getAllWithCounts();
+	const experiments: Experiment[] = await experimentRepository.getAll();
+	const researchers = await researcherRepository.getAll();
+	const tasks = await taskRepository.getAll();
+
 	return (
 		<div className='space-y-8'>
 			{/* Header */}
@@ -82,48 +87,11 @@ export default async function Home() {
 			</div>
 
 			{/* Quick Actions */}
-			<div className='grid gap-6 md:grid-cols-2'>
-				<Card>
-					<CardHeader>
-						<CardTitle>Quick Actions</CardTitle>
-						<CardDescription>Common tasks to get you started</CardDescription>
-					</CardHeader>
-
-					<CardContent className='space-y-4'>
-						<div className='grid gap-2'>
-							<Link href='/researchers/add'>
-								<Button variant='outline' className='w-full justify-start'>
-									<Plus />
-									Create new Researcher
-								</Button>
-							</Link>
-
-							<Link href='/experiments/add'>
-								<Button variant='outline' className='w-full justify-start'>
-									<Plus />
-									Create new Experiment
-								</Button>
-							</Link>
-
-							<Link href='/tasks/add'>
-								<Button variant='outline' className='w-full justify-start'>
-									<Plus />
-									Create new Task
-								</Button>
-							</Link>
-
-							<Link href='/shapes/add'>
-								<Button variant='outline' className='w-full justify-start'>
-									<Plus />
-									Create new Shape
-								</Button>
-							</Link>
-						</div>
-					</CardContent>
-				</Card>
+			<div className='grid gap-6 md:grid-cols-3'>
+				<QuickActions researchers={researchers} tasks={tasks} />
 
 				{/* Recent Experiments */}
-				<Card>
+				<Card className='md:col-span-2'>
 					<CardHeader>
 						<CardTitle>Recent Experiments</CardTitle>
 						<CardDescription>Your latest experiments</CardDescription>
@@ -131,7 +99,7 @@ export default async function Home() {
 
 					<CardContent>
 						<div className='space-y-4'>
-							{experiments.slice(0, 3).map(experiment => (
+							{experiments.slice(0, 2).map(experiment => (
 								<div
 									key={experiment.id}
 									className='flex items-center justify-between p-3 border rounded-lg'>

@@ -1,21 +1,42 @@
-image: node:20
+image: node:20-bullseye
 
 stages:
   - build
   - test
 
+variables:
+  NODE_ENV: "production"
+  NEXT_TELEMETRY_DISABLED: "1"
+  NEXT_FORCE_LEGACY_BUILD: "1"   # disables Turbopack (avoids lightningcss bug)
+
+cache:
+  key: ${CI_PROJECT_NAME}-${CI_COMMIT_REF_SLUG}
+  paths:
+    - VERSION2/node_modules/
+    - VERSION2/.next/cache/
+  policy: pull-push
+
+before_script:
+  - apt-get update && apt-get install -y python3 make g++
+  - cd VERSION2
 
 build:
   stage: build
   script:
-    - cd VERSION2
-    - npm ci
+    - npm install --prefer-offline
     - npm run build
+  artifacts:
+    paths:
+      - VERSION2/.next/
+    expire_in: 1 week
+  cache:
+    policy: pull-push
 
 test:
   stage: test
   dependencies:
     - build
   script:
-    - cd VERSION2
     - npm run test
+  cache:
+    policy: pull

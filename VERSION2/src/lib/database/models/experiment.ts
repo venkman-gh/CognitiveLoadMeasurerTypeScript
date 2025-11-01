@@ -1,3 +1,5 @@
+import { Researcher } from "./researcher";
+
 export interface Experiment {
     id: string;
     title: string;
@@ -9,19 +11,7 @@ export interface Experiment {
     gridComplexityBaselineSize: number;
     createdAt: string;
     updatedAt?: string;
-}
-
-export interface ExperimentWithCounts extends Experiment {
-    taskCount: number;
-    participantCount: number;
-}
-
-export interface ExperimentWithResearcher extends ExperimentWithCounts {
-    researcher: {
-        id: string;
-        firstName: string;
-        lastName: string;
-        email: string;
-        institution?: string;
-    };
+    taskCount?: number;
+    participantCount?: number;
+    researcher?: Researcher;
 }

@@ -1,36 +1,12 @@
 // Central export file for all models
-export type {
-    Experiment,
-    ExperimentWithCounts,
-    ExperimentWithResearcher
-} from './experiment';
+export type { Experiment } from './experiment';
 
-export type {
-    Researcher,
-    ResearcherWithCounts,
-    ResearcherSummary
-} from './researcher';
+export type { Researcher } from './researcher';
 
-export type {
-    Participant,
-    ParticipantWithCounts,
-    ParticipantWithExperiments,
-    ParticipantExperiment
-} from './participant';
+export type { Participant } from './participant';
 
-export type {
-    Task,
-    TaskWithShapes
-} from './task';
+export type { Task } from './task';
 
-export type {
-    ShapeImage,
-    ShapeImageWithCounts,
-    ShapeImageSummary
-} from './shapeImage';
+export type { ShapeImage } from './shapeImage';
 
-export type {
-    ParticipantTask,
-    ParticipantTaskWithDetails,
-    ParticipantTaskSummary
-} from './participantTask';
+export type { ParticipantTask } from './participantTask';

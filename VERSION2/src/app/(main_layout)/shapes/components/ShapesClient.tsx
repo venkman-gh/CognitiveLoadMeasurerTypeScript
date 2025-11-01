@@ -67,7 +67,7 @@ export default function ShapesClient({initialShapes}: ShapesClientProps) {
                     <CardTitle>Browse shapes</CardTitle>
                     <CardDescription>
                         There {shapes.length === 1 ? 'is ' : 'are '}
-                        <b>{shapes.length}</b> shapes
+                        <b>{shapes.length}</b> shape
                         {shapes.length === 1 ? '' : 's'} in your library.
                     </CardDescription>
                 </CardHeader>

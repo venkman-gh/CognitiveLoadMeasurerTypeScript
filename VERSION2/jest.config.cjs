@@ -7,6 +7,10 @@ const createJestConfig = nextJest({
 
 const customJestConfig = {
     testEnvironment: 'jsdom',
+    collectCoverageFrom: [
+        "src/**/*.{js,ts,jsx,tsx}",
+        "!src/**/*.d.ts"
+    ],
 }
 
 module.exports = createJestConfig(customJestConfig)

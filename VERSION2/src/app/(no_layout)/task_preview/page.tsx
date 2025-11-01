@@ -1,28 +1,43 @@
 import { taskRepository } from '@/lib/database/repositories';
 import TaskPreviewClient from './TaskPreviewClient';
 
-export default async function TaskPreviewPage() {
-	const randomTask = await taskRepository.getByIdWithShapes(
-		'17182406-54A5-4A60-BFE7-CC0FDF8642A0'
-	);
-	// const randomTask = mockTasks[Math.floor(Math.random() * mockTasks.length)];
+interface TaskPreviewPageProps {
+	searchParams: Promise<{ id?: string }>;
+}
 
-	if (!randomTask || !randomTask.defaultShape || !randomTask.solutionShape) {
+export default async function TaskPreviewPage({
+	searchParams,
+}: TaskPreviewPageProps) {
+	const params = await searchParams;
+	const taskId = params.id;
+
+	if (!taskId) {
 		return (
 			<div className='w-screen h-screen flex items-center justify-center'>
 				<div className='text-center'>
-					<h1 className='text-2xl font-bold mb-2'>Task Not Configured</h1>
+					<h1 className='text-2xl font-bold mb-2'>No Task Selected</h1>
 					<p className='text-muted-foreground'>
-						Selected task has no shapes configured
+						Please provide a task ID in the URL (e.g., ?id=task-id)
 					</p>
 				</div>
 			</div>
 		);
 	}
 
-	return (
-		<TaskPreviewClient
-			task={randomTask}
-		/>
-	);
+	const task = await taskRepository.getById(taskId);
+
+	if (!task || !task.solutionShapeImageId) {
+		return (
+			<div className='w-screen h-screen flex items-center justify-center'>
+				<div className='text-center'>
+					<h1 className='text-2xl font-bold mb-2'>Task Not Found</h1>
+					<p className='text-muted-foreground'>
+						The requested task does not exist or has no shapes configured
+					</p>
+				</div>
+			</div>
+		);
+	}
+
+	return <TaskPreviewClient task={task} />;
 }

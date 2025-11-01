@@ -1,7 +1,8 @@
 'use client';
 
+import { useEffect } from 'react';
 import { TaskFormData } from './types';
-import TaskGridPreview from '@/components/shared/TaskGridPreview';
+import TaskGrid from '@/components/shared/TaskGrid';
 import { Card } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -24,16 +25,47 @@ export default function AnimationStep({
 	formData,
 	updateFormData,
 }: AnimationStepProps) {
+	// Ensure all shapes have animation properties if animation is enabled
+	useEffect(() => {
+		if (formData.enableAnimation) {
+			const needsUpdate = formData.shapes.some(
+				shape =>
+					shape.rotationSpeed === undefined ||
+					shape.rotateClockwise === undefined ||
+					shape.useOrbit === undefined
+			);
+
+			if (needsUpdate) {
+				const updatedShapes = formData.shapes.map(shape => ({
+					...shape,
+					rotationSpeed: shape.rotationSpeed ?? 90,
+					rotateClockwise: shape.rotateClockwise ?? true,
+					useOrbit: shape.useOrbit ?? false,
+				}));
+				updateFormData({ shapes: updatedShapes });
+			}
+		}
+	}, [formData.enableAnimation, formData.shapes, updateFormData]);
+
 	const handleEnableAnimationChange = (checked: boolean) => {
 		updateFormData({ enableAnimation: checked });
 
-		// If enabling animation, initialize default values for all shapes
 		if (checked) {
+			// If enabling animation, initialize default values for all shapes
 			const updatedShapes = formData.shapes.map(shape => ({
 				...shape,
 				rotationSpeed: shape.rotationSpeed ?? 10,
 				rotateClockwise: shape.rotateClockwise ?? true,
 				useOrbit: shape.useOrbit ?? false,
+			}));
+			updateFormData({ shapes: updatedShapes });
+		} else {
+			// If disabling animation, remove animation properties from all shapes
+			const updatedShapes = formData.shapes.map(shape => ({
+				...shape,
+				rotationSpeed: undefined,
+				rotateClockwise: undefined,
+				useOrbit: undefined,
 			}));
 			updateFormData({ shapes: updatedShapes });
 		}
@@ -50,23 +82,34 @@ export default function AnimationStep({
 		updateFormData({ shapes: updatedShapes });
 	};
 
-	// Prepare preview data
-	const previewData = {
+	// Build a minimal Task object for preview
+	const taskPreview = {
+		id: 'preview',
+		nr: 'preview',
+		description: formData.description,
+		hexBackgroundColor: formData.hexBackgroundColor,
 		rows: formData.rows,
 		columns: formData.columns,
-		solutionRow: formData.solutionRow,
-		solutionColumn: formData.solutionColumn,
-		hexBackgroundColor: formData.hexBackgroundColor,
-		description: formData.description,
+		solutionRow: formData.solutionRow ?? 0,
+		solutionColumn: formData.solutionColumn ?? 0,
+		gridComplexityBaselineSize: 100,
+		munznerRankingCsv: '',
+		solutionShapeImageId: formData.solutionShapeId ?? '',
+		enableAnimation: formData.enableAnimation ? 1 : 0,
+		complexityScore: 0,
+		createdAt: '',
+		updateAt: '',
 		shapes: formData.shapes.map(s => ({
 			id: s.id,
+			fileName: s.fileName || '',
+			fileExtension: 'svg',
 			data: s.data,
-			rotationSpeed: s.rotationSpeed,
-			rotateClockwise: s.rotateClockwise,
-			useOrbit: s.useOrbit,
+			createdAt: '',
+			updateAt: '',
+			rotationSpeed: s.rotationSpeed ?? 0,
+			rotateClockwise: s.rotateClockwise ? 1 : 0,
+			useOrbit: s.useOrbit ? 1 : 0,
 		})),
-		solutionShapeId: formData.solutionShapeId,
-		enableAnimation: formData.enableAnimation,
 	};
 
 	return (
@@ -199,11 +242,11 @@ export default function AnimationStep({
 			<div>
 				<Label>Live Preview</Label>
 				<Card className='mt-2 p-4 bg-gray-50'>
-					<TaskGridPreview data={previewData} mode='preview' />
+					<TaskGrid task={taskPreview} mode='preview' animated={true} />
 				</Card>
 				<p className='text-xs text-muted-foreground mt-2'>
 					{formData.enableAnimation
-						? 'Animation enabled (preview is static)'
+						? 'Animation enabled'
 						: 'Animation disabled'}
 				</p>
 			</div>

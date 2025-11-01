@@ -7,11 +7,11 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
-import {Badge} from '@/components/ui/badge';
-import {formatDate} from '@/lib/utils';
-import {Search} from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { formatDate } from '@/lib/utils';
+import { Search } from 'lucide-react';
 import AddTaskDialog from '@/app/(main_layout)/tasks/components/AddTaskDialog';
-import {TaskWithShapes} from '@/lib/database/models';
+import {Task} from '@/lib/database/models';
 import {useState} from 'react';
 import {Input} from '@/components/ui/input';
 import TaskActionDialogs from './TaskActionDialogs';
@@ -23,21 +23,21 @@ import {
 import TaskGrid from '@/components/shared/TaskGrid';
 
 interface TasksClientProps {
-    initialTasks: TaskWithShapes[];
+    initialTasks: Task[];
 }
 
 export default function TasksClient({initialTasks}: TasksClientProps) {
-    const [tasks, setTasks] = useState<TaskWithShapes[]>(initialTasks);
+    const [tasks, setTasks] = useState<Task[]>(initialTasks);
     const [searchTerm, setSearchTerm] = useState('');
     const filteredTasks = tasks.filter(task =>
         task.description.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
-    function handleTaskAdded(newTask: TaskWithShapes) {
+    function handleTaskAdded(newTask: Task) {
         setTasks(prev => [...prev, newTask]);
     }
 
-    function handleTaskUpdated(updatedTask: TaskWithShapes) {
+    function handleTaskUpdated(updatedTask: Task) {
         setTasks(prev =>
             prev.map(task =>
                 task.id === updatedTask.id ? updatedTask : task
@@ -45,7 +45,7 @@ export default function TasksClient({initialTasks}: TasksClientProps) {
         )
     }
 
-    function handleTaskDeleted(deletedTask: TaskWithShapes) {
+    function handleTaskDeleted(deletedTask: Task) {
         setTasks(prev =>
             prev.filter(task => task.id !== deletedTask.id)
         );
@@ -88,8 +88,6 @@ export default function TasksClient({initialTasks}: TasksClientProps) {
                             onChange={e => setSearchTerm(e.target.value)}
                             className='max-w-sm'
                         />
-
-                        {/* TODO: Filter on munzner ranking and/or complexity score?*/}
                     </div>
 
                     {tasks.length === 0
@@ -109,14 +107,11 @@ export default function TasksClient({initialTasks}: TasksClientProps) {
                                     {filteredTasks.map(task => (
                                         <Card key={task.id} className='overflow-hidden'>
                                             <CardHeader>
-                                                <div className='flex items-start justify-between'>
+                                                <div className='flex items-start justify-between pr-1'>
                                                     <div>
-                                                        <CardTitle className='text-lg'>
-                                                            Task #{task.nr}
-                                                        </CardTitle>
-                                                        <CardDescription className='text-sm line-clamp-1'>
+                                                        <CardTitle className='text-lg line-clamp-2 min-h-[56px]'>
                                                             {task.description}
-                                                        </CardDescription>
+                                                        </CardTitle>
                                                     </div>
 
                                                     <Tooltip>
@@ -132,7 +127,7 @@ export default function TasksClient({initialTasks}: TasksClientProps) {
 
                                             <CardContent className='space-y-4'>
                                                 {/* Task Preview */}
-                                                <div className='flex justify-center'>
+                                                <div className='flex justify-center h-36'>
                                                     <TaskGrid
                                                         task={task}
                                                         mode='preview'
@@ -154,7 +149,7 @@ export default function TasksClient({initialTasks}: TasksClientProps) {
                                                     <div>
                                                         <h2 className='text-muted-foreground'>Solution</h2>
                                                         <p className='font-medium'>
-                                                            {task.solutionRow}, {task.solutionColumn}
+                                                            {task.solutionRow + 1}, {task.solutionColumn + 1}
                                                         </p>
                                                     </div>
 

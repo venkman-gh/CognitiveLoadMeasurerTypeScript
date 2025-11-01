@@ -1,10 +1,25 @@
 import { validateFirstName, validateLastName } from "@/lib/utils/researcher";
 import { expect, test, describe } from "@jest/globals";
 
+test("validateFirstName, Empty 🐸", () => {
+    //Arrange
+    const input = ''
+    const expected = 'First name is required'
+    //Act
+    const act = validateFirstName(input)
+    //Assert
+    expect(act).toBe(expected)
+})
+
+
+test("validateFirstName, Spaces only", () => {
+    expect(validateFirstName("   ")).toBe('First name is required');
+})
+
 describe('validateFirstName', () => {
     test.each([
-        ['Empty 🐸', '', 'First name is required'],
-        ['Spaces only', '   ', 'First name is required'],
+        // ['Empty 🐸', '', 'First name is required'],
+        // ['Spaces only', '   ', 'First name is required'],
         ['Too long', 'a'.repeat(101), 'First name must be 100 characters or less'],
         ['Digits', 'John2', 'First name contains invalid characters'],
         ['Symbol', '@John', 'First name contains invalid characters'],

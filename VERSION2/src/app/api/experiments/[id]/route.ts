@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { experimentRepository, researcherRepository } from '@/lib/database/repositories';
+import { Task } from "@/lib/database/models";
 
 export async function GET(
     request: NextRequest,
@@ -7,7 +8,7 @@ export async function GET(
 ) {
     try {
         const { id } = await params;
-        const experiment = await experimentRepository.getByIdWithCounts(id);
+        const experiment = await experimentRepository.getById(id);
 
         if (!experiment) {
             return NextResponse.json(
@@ -40,7 +41,7 @@ export async function PATCH(
             createdBy,
             randomizeTasks,
             isCompleted,
-            gridComplexityBaselineSize,
+            tasks,
         } = body;
 
         // Check if experiment exists
@@ -80,6 +81,19 @@ export async function PATCH(
             }
         }
 
+        // Ensure tasks is an array of Task
+        const taskObjects: Task[] = Array.isArray(tasks) ? tasks : [];
+
+        // Determine the maximum gridComplexityBaselineSize among the current tasks
+        let gridBaselineSize = 0;
+        for (const task of taskObjects) {
+            const taskGridSize = task.rows * task.columns;
+
+            if (taskGridSize > gridBaselineSize){
+                gridBaselineSize = taskGridSize;
+            }
+        }
+
         // Update the experiment
         const updateData: Partial<{
             title: string;
@@ -90,6 +104,7 @@ export async function PATCH(
             isCompleted: number;
             gridComplexityBaselineSize: number;
         }> = {};
+
         if (title !== undefined) updateData.title = title.trim();
         if (description !== undefined) updateData.description = description.trim() || null;
         if (debriefingDescription !== undefined)
@@ -97,13 +112,13 @@ export async function PATCH(
         if (createdBy !== undefined) updateData.createdBy = createdBy;
         if (randomizeTasks !== undefined) updateData.randomizeTasks = randomizeTasks ? 1 : 0;
         if (isCompleted !== undefined) updateData.isCompleted = isCompleted ? 1 : 0;
-        if (gridComplexityBaselineSize !== undefined)
-            updateData.gridComplexityBaselineSize = gridComplexityBaselineSize;
+        if (gridBaselineSize !== undefined)
+            updateData.gridComplexityBaselineSize = gridBaselineSize;
 
         await experimentRepository.update(id, updateData);
 
         // Fetch the updated experiment with counts
-        const updatedExperiment = await experimentRepository.getByIdWithCounts(id);
+        const updatedExperiment = await experimentRepository.getById(id);
 
         if (!updatedExperiment) {
             throw new Error('Failed to fetch updated experiment');
@@ -127,6 +142,17 @@ export async function PATCH(
                 institution: 'Not specified',
             },
         };
+        
+        const assigned = await experimentRepository.getExperimentTasks(id);
+        const taskIds = assigned.map(a => a.taskId)
+        for (const taskId of taskIds) {
+            await experimentRepository.removeTaskFromExperiment(id, taskId);
+        }
+
+        // Add tasks to the experiment if taskIds are provided
+        for (const task of taskObjects) {
+            await experimentRepository.addTaskToExperiment(id, task.id);
+        }
 
         return NextResponse.json(experimentWithResearcher, { status: 200 });
     } catch (error) {

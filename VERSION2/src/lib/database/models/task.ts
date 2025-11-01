@@ -11,41 +11,12 @@ export interface Task {
     solutionColumn: number;
     gridComplexityBaselineSize: number;
     munznerRankingCsv: string;
-    solutionShapeImageId: string;
+    solutionShapeImageId: string; // ID used to identify solution shape and exclude from random picks
     enableAnimation: number;
     complexityScore: number;
     createdAt: string;
     updateAt: string;
+
+    // Populated by repository - ALL shapes including the solution
+    shapes: ShapeImage[]; // All configured shapes with animation properties (including solution)
 }
-
-// export interface TaskWithCounts extends Task {
-//     experimentCount: number;
-//     participantCount: number;
-//     shapeImageCount: number;
-// }
-
-export interface TaskConfigurationShape {
-    id: string;
-    shapeImage: ShapeImage;
-    rotationSpeed: number;
-    rotateClockwise: number; // SQLite uses integer for boolean
-    useOrbit: number; // SQLite uses integer for boolean
-}
-
-export interface TaskWithShapes extends Task {
-    defaultShape: ShapeImage;
-    solutionShape: ShapeImage;
-    shapes: TaskConfigurationShape[]; // All non-solution shapes with animation settings
-}
-
-// export interface TaskWithDetails extends TaskWithCounts {
-//     shapeImage: {
-//         id: string;
-//         fileName: string;
-//         fileExtension: string;
-//     };
-//     experiments: {
-//         id: string;
-//         title: string;
-//     }[];
-// }

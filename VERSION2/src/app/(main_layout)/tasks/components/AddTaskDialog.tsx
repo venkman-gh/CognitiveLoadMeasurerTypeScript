@@ -10,8 +10,8 @@ import {
 	DialogTitle,
 } from '@/components/ui/dialog';
 import { useState } from 'react';
-import { TaskWithShapes } from '@/lib/database/models/task';
-import { Stepper } from '@/components/ui/stepper';
+import { Task } from '@/lib/database/models/task';
+import { Stepper, type StepStatus } from '@/components/ui/stepper';
 import GeneralInfoStep from './AddTaskSteps/GeneralInfoStep';
 import ShapesStep from './AddTaskSteps/ShapesStep';
 import AnimationStep from './AddTaskSteps/AnimationStep';
@@ -20,7 +20,11 @@ import { TaskFormData } from './AddTaskSteps/types';
 import { toast } from 'sonner';
 
 interface AddTaskDialogProps {
-	onTaskAdded: (newTask: TaskWithShapes) => void;
+	onTaskAdded: (newTask: Task) => void;
+	// Optional controlled mode
+	open?: boolean;
+	onOpenChange?: (open: boolean) => void;
+	hideTrigger?: boolean;
 }
 
 const STEPS = [
@@ -30,10 +34,21 @@ const STEPS = [
 	{ id: 4, title: 'Confirm' },
 ];
 
-export default function AddTaskDialog({ onTaskAdded }: AddTaskDialogProps) {
-	const [isCreateOpen, setIsCreateOpen] = useState(false);
+export default function AddTaskDialog({
+	onTaskAdded,
+	open: controlledOpen,
+	onOpenChange: controlledOnOpenChange,
+	hideTrigger = false,
+}: AddTaskDialogProps) {
+	const [internalOpen, setInternalOpen] = useState(false);
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [currentStep, setCurrentStep] = useState(1);
+	const [visitedSteps, setVisitedSteps] = useState<Set<number>>(new Set([1]));
+
+	// Use controlled or uncontrolled state
+	const isCreateOpen =
+		controlledOpen !== undefined ? controlledOpen : internalOpen;
+	const setIsCreateOpen = controlledOnOpenChange || setInternalOpen;
 
 	// Form data state
 	const [formData, setFormData] = useState<TaskFormData>({
@@ -58,7 +73,8 @@ export default function AddTaskDialog({ onTaskAdded }: AddTaskDialogProps) {
 		setFormData(prev => ({ ...prev, ...updates }));
 	};
 
-	const canProceedToStep2 = () => {
+	// Check if step 1 is fully completed
+	const isStep1Complete = () => {
 		return (
 			formData.description.trim() !== '' &&
 			formData.munznerRankingCsv.trim() !== '' &&
@@ -67,21 +83,130 @@ export default function AddTaskDialog({ onTaskAdded }: AddTaskDialogProps) {
 		);
 	};
 
-	const canProceedToStep3 = () => {
+	// Check if step 1 has any data
+	const isStep1Partial = () => {
+		return (
+			formData.description.trim() !== '' ||
+			formData.munznerRankingCsv.trim() !== '' ||
+			formData.rows !== 5 ||
+			formData.columns !== 5 ||
+			formData.hexBackgroundColor !== '#FFFFFF'
+		);
+	};
+
+	// Check if step 2 is fully completed
+	const isStep2Complete = () => {
 		return formData.shapes.length >= 2 && formData.solutionShapeId !== '';
 	};
 
-	const canProceedToStep4 = () => {
-		// Animation step is optional
+	// Check if step 2 has any data
+	const isStep2Partial = () => {
+		return formData.shapes.length > 0;
+	};
+
+	// Check if step 3 is complete
+	// Step 3 is only complete if the user has visited it AND:
+	// - Animation is disabled (nothing to configure), OR
+	// - All shapes have animation configured
+	const isStep3Complete = () => {
+		// Must have visited step 3 to mark it complete
+		if (!visitedSteps.has(3)) return false;
+
+		// If animation is disabled, step 3 is complete (nothing to configure)
 		if (!formData.enableAnimation) return true;
 
-		// If animation is enabled, check all shapes have animation settings
+		// If animation is enabled, check all shapes have animation properties
 		return formData.shapes.every(
 			shape =>
 				shape.rotationSpeed !== undefined &&
 				shape.rotateClockwise !== undefined &&
 				shape.useOrbit !== undefined
 		);
+	};
+
+	// Check if step 3 has any data
+	const isStep3Partial = () => {
+		return formData.enableAnimation;
+	};
+
+	// Generate step statuses for the stepper
+	const getStepStatuses = (): Record<number, StepStatus> => {
+		const statuses: Record<number, StepStatus> = {};
+
+		// Step 1
+		if (currentStep === 1) {
+			statuses[1] = 'current';
+		} else if (isStep1Complete()) {
+			statuses[1] = 'completed';
+		} else if (isStep1Partial()) {
+			statuses[1] = 'partial';
+		}
+
+		// Step 2
+		if (currentStep === 2) {
+			statuses[2] = 'current';
+		} else if (!isStep1Complete()) {
+			statuses[2] = 'locked';
+		} else if (isStep2Complete()) {
+			statuses[2] = 'completed';
+		} else if (isStep2Partial()) {
+			statuses[2] = 'partial';
+		}
+
+		// Step 3
+		if (currentStep === 3) {
+			statuses[3] = 'current';
+		} else if (!isStep2Complete()) {
+			statuses[3] = 'locked';
+		} else if (isStep3Complete()) {
+			statuses[3] = 'completed';
+		} else if (isStep3Partial()) {
+			statuses[3] = 'partial';
+		}
+
+		// Step 4
+		if (currentStep === 4) {
+			statuses[4] = 'current';
+		} else if (!isStep3Complete()) {
+			statuses[4] = 'locked';
+		} else {
+			statuses[4] = 'upcoming';
+		}
+
+		return statuses;
+	};
+
+	// Handle step click for navigation
+	const handleStepClick = (stepId: number) => {
+		const statuses = getStepStatuses();
+		const targetStatus = statuses[stepId];
+
+		// Don't allow navigation to locked steps
+		if (targetStatus === 'locked') {
+			if (stepId === 2 && !isStep1Complete()) {
+				toast.error('Please complete Step 1 before proceeding to Step 2');
+			} else if (stepId === 3 && !isStep2Complete()) {
+				toast.error('Please complete Step 2 before proceeding to Step 3');
+			} else if (stepId === 4 && !isStep3Complete()) {
+				toast.error('Please complete Step 3 before proceeding to Step 4');
+			}
+			return;
+		}
+
+		setCurrentStep(stepId);
+		setVisitedSteps(prev => new Set(prev).add(stepId));
+	};
+
+	const canProceedToStep2 = () => {
+		return isStep1Complete();
+	};
+
+	const canProceedToStep3 = () => {
+		return isStep2Complete();
+	};
+
+	const canProceedToStep4 = () => {
+		return isStep3Complete();
 	};
 
 	const handleNext = () => {
@@ -98,7 +223,9 @@ export default function AddTaskDialog({ onTaskAdded }: AddTaskDialogProps) {
 			return;
 		}
 
-		setCurrentStep(prev => Math.min(prev + 1, 4));
+		const nextStep = Math.min(currentStep + 1, 4);
+		setCurrentStep(nextStep);
+		setVisitedSteps(prev => new Set(prev).add(nextStep));
 	};
 
 	const handleBack = () => {
@@ -134,6 +261,7 @@ export default function AddTaskDialog({ onTaskAdded }: AddTaskDialogProps) {
 
 	const resetForm = () => {
 		setCurrentStep(1);
+		setVisitedSteps(new Set([1]));
 		setFormData({
 			rows: 5,
 			columns: 5,
@@ -175,13 +303,15 @@ export default function AddTaskDialog({ onTaskAdded }: AddTaskDialogProps) {
 	};
 
 	return (
-		<div>
-			<Button
-				onClick={() => setIsCreateOpen(true)}
-				className='bg-yellow-100 text-yellow-800 hover:bg-yellow-200 hover:text-yellow-800'>
-				<Plus className='h-4 w-4' />
-				Create task
-			</Button>
+		<>
+			{!hideTrigger && (
+				<Button
+					onClick={() => setIsCreateOpen(true)}
+					className='bg-yellow-100 text-yellow-800 hover:bg-yellow-200 hover:text-yellow-800'>
+					<Plus className='h-4 w-4' />
+					Create task
+				</Button>
+			)}
 
 			{/* Multi-step Create Task Dialog */}
 			<Dialog open={isCreateOpen} onOpenChange={handleOpenChange}>
@@ -198,6 +328,8 @@ export default function AddTaskDialog({ onTaskAdded }: AddTaskDialogProps) {
 						<Stepper
 							steps={STEPS}
 							currentStep={currentStep}
+							stepStatuses={getStepStatuses()}
+							onStepClick={handleStepClick}
 							className='px-12'
 						/>
 					</div>
@@ -262,6 +394,6 @@ export default function AddTaskDialog({ onTaskAdded }: AddTaskDialogProps) {
 					</div>
 				</DialogContent>
 			</Dialog>
-		</div>
+		</>
 	);
 }

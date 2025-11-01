@@ -1,19 +1,110 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-import { cn } from '@/lib/utils';
+import { useMemo, useState, memo } from 'react';
+import { cn, getRotationStyle } from '@/lib/utils';
 import Svg from './Svg';
-import { ShapeImage, TaskWithShapes } from '@/lib/database/models';
+import { ShapeImage, Task } from '@/lib/database/models';
+
+// Memoize individual grid cell to prevent unnecessary re-renders
+const GridCell = memo(function GridCell({
+	cell,
+	index,
+	animated,
+	interactive,
+	isClicked,
+	showSolution,
+	onClick,
+}: {
+	cell: {
+		row: number;
+		col: number;
+		shape: ShapeImage;
+		isSolution: boolean;
+		initialRotation: number;
+	};
+	index: number;
+	animated: boolean;
+	interactive: boolean;
+	isClicked: boolean;
+	showSolution: boolean;
+	onClick: () => void;
+}) {
+	// Get animation properties from the shape (only if animated is enabled)
+	const rotationSpeed = animated ? cell.shape.rotationSpeed ?? 0 : 0;
+	const rotateClockwise = animated ? cell.shape.rotateClockwise === 1 : true;
+	const useOrbit = animated ? cell.shape.useOrbit === 1 : false;
+
+	// Calculate animation delay based on initial rotation
+	const hasAnimationData =
+		cell.shape.rotationSpeed !== undefined && cell.shape.rotationSpeed > 0;
+
+	const animationDelay =
+		animated && hasAnimationData && rotationSpeed > 0
+			? `-${(cell.initialRotation / 360) * (360 / rotationSpeed)}s`
+			: undefined;
+
+	const animationStyle = getRotationStyle(rotationSpeed, rotateClockwise);
+
+	const cellClasses = cn(
+		'flex items-center justify-center transition-all duration-200',
+		'rounded-sm',
+		interactive && 'cursor-pointer hover:scale-105 hover:shadow-lg',
+		isClicked && 'ring-4 ring-blue-500 scale-105',
+		showSolution && cell.isSolution && 'ring-4 ring-green-500'
+	);
+
+	return (
+		<div
+			key={`${cell.row}-${cell.col}-${index}`}
+			className={cellClasses}
+			onClick={onClick}
+			role={interactive ? 'button' : undefined}
+			tabIndex={interactive ? 0 : undefined}
+			aria-label={
+				interactive
+					? `Cell at row ${cell.row + 1}, column ${cell.col + 1}`
+					: undefined
+			}>
+			{/* SVG Shape with optional animation/orbit */}
+			{useOrbit ? (
+				<div
+					style={{
+						animation: animationStyle,
+						animationDelay,
+						willChange: animated ? 'transform' : 'auto',
+					}}
+					className='w-full h-full'>
+					<Svg data={cell.shape.data} className='w-full h-full' />
+				</div>
+			) : (
+				<div
+					className='w-full h-full relative flex items-center justify-center'
+					style={{
+						animation: animationStyle,
+						animationDelay,
+						willChange: animated ? 'transform' : 'auto',
+					}}>
+					<div className='w-3/4 h-3/4 flex items-center justify-center'>
+						<Svg data={cell.shape.data} className='w-full h-full' />
+					</div>
+				</div>
+			)}
+		</div>
+	);
+});
 
 interface TaskGridProps {
 	// Task configuration
-	task: TaskWithShapes;
+	task: Task;
 
 	// Display modes
 	mode?: 'preview' | 'fullscreen';
 
 	// Optional: Enable interaction (for actual experiment)
 	interactive?: boolean;
+	animated?: boolean;
+
+	// Optional: Cell click handler (row, col, isCorrect)
 	onCellClick?: (row: number, col: number, isCorrect: boolean) => void;
 
 	// Optional: Show solution indicator
@@ -23,11 +114,11 @@ interface TaskGridProps {
 	className?: string;
 }
 
-// TODO: Animate toggle
 export default function TaskGrid({
 	task,
 	mode = 'preview',
 	interactive = false,
+	animated = false,
 	onCellClick,
 	showSolution = false,
 	className,
@@ -39,35 +130,64 @@ export default function TaskGrid({
 
 	// Generate grid data
 	const gridData = useMemo(() => {
+		// Return empty array if no shapes available
+		if (!task.shapes || task.shapes.length === 0) {
+			return [];
+		}
+
 		const cells: {
 			row: number;
 			col: number;
 			shape: ShapeImage;
 			isSolution: boolean;
+			initialRotation: number; // Random starting rotation
 		}[] = [];
+
+		// Find solution shape from the shapes array
+		const solutionShape = task.shapes?.find(
+			s => s.id === task.solutionShapeImageId
+		);
+
+		// Get non-solution shapes for random selection
+		const nonSolutionShapes =
+			task.shapes?.filter(s => s.id !== task.solutionShapeImageId) || [];
 
 		for (let row = 0; row < task.rows; row++) {
 			for (let col = 0; col < task.columns; col++) {
 				const isSolution =
 					row === task.solutionRow && col === task.solutionColumn;
+
+				let shapeImage: ShapeImage;
+
+				if (isSolution) {
+					// For the solution cell, use the shape matching solutionShapeImageId
+					shapeImage = solutionShape || task.shapes[0];
+				} else {
+					// For other cells, pick a random shape excluding the solution
+					if (nonSolutionShapes.length > 0) {
+						const randomShape =
+							nonSolutionShapes[
+								Math.floor(Math.random() * nonSolutionShapes.length)
+							];
+						shapeImage = randomShape;
+					} else {
+						// Fallback: use any available shape
+						shapeImage = task.shapes[0];
+					}
+				}
+
 				cells.push({
 					row,
 					col,
-					shape: isSolution ? task.solutionShape : task.defaultShape,
+					shape: shapeImage,
 					isSolution,
+					initialRotation: Math.random() * 360, // Random angle between 0-360
 				});
 			}
 		}
 
 		return cells;
-	}, [
-		task.rows,
-		task.columns,
-		task.solutionRow,
-		task.solutionColumn,
-		task.defaultShape,
-		task.solutionShape,
-	]);
+	}, [task]);
 
 	const handleCellClick = (row: number, col: number, isSolution: boolean) => {
 		if (!interactive) return;
@@ -84,7 +204,7 @@ export default function TaskGrid({
 		? {
 				aspectRatio: `${task.columns} / ${task.rows}`,
 				maxWidth: '100%',
-				maxHeight: '200px',
+				maxHeight: '400px',
 				margin: '0 auto',
 		  }
 		: {};
@@ -113,18 +233,6 @@ export default function TaskGrid({
 			: 'gap-0.5 w-full h-full'
 	);
 
-	const cellClasses = (isSolution: boolean, row: number, col: number) => {
-		const isClicked = clickedCell?.row === row && clickedCell?.col === col;
-
-		return cn(
-			'flex items-center justify-center transition-all duration-200',
-			'rounded-sm overflow-hidden',
-			interactive && 'cursor-pointer hover:scale-105 hover:shadow-lg',
-			isClicked && 'ring-4 ring-blue-500 scale-105',
-			showSolution && isSolution && 'ring-4 ring-green-500'
-		);
-	};
-
 	return (
 		<div
 			className={containerClasses}
@@ -139,31 +247,35 @@ export default function TaskGrid({
 
 			{/* Grid Container */}
 			<div className={gridContainerClasses}>
-				<div
-					className={gridClasses}
-					style={{
-						gridTemplateColumns: `repeat(${task.columns}, minmax(0, 1fr))`,
-						gridTemplateRows: `repeat(${task.rows}, minmax(0, 1fr))`,
-					}}>
-					{gridData.map((cell, index) => (
-						<div
-							key={`${cell.row}-${cell.col}-${index}`}
-							className={cellClasses(cell.isSolution, cell.row, cell.col)}
-							onClick={() =>
-								handleCellClick(cell.row, cell.col, cell.isSolution)
-							}
-							role={interactive ? 'button' : undefined}
-							tabIndex={interactive ? 0 : undefined}
-							aria-label={
-								interactive
-									? `Cell at row ${cell.row + 1}, column ${cell.col + 1}`
-									: undefined
-							}>
-							{/* SVG Shape */}
-							<Svg data={cell.shape.data} className='w-full h-full' />
-						</div>
-					))}
-				</div>
+				{gridData.length === 0 ? (
+					<div className='flex items-center justify-center text-sm text-muted-foreground'>
+						No shapes configured
+					</div>
+				) : (
+					<div
+						className={gridClasses}
+						style={{
+							gridTemplateColumns: `repeat(${task.columns}, minmax(0, 1fr))`,
+							gridTemplateRows: `repeat(${task.rows}, minmax(0, 1fr))`,
+						}}>
+						{gridData.map((cell, index) => (
+							<GridCell
+								key={`${cell.row}-${cell.col}-${index}`}
+								cell={cell}
+								index={index}
+								animated={animated}
+								interactive={interactive}
+								isClicked={
+									clickedCell?.row === cell.row && clickedCell?.col === cell.col
+								}
+								showSolution={showSolution}
+								onClick={() =>
+									handleCellClick(cell.row, cell.col, cell.isSolution)
+								}
+							/>
+						))}
+					</div>
+				)}
 			</div>
 
 			{/* Optional footer for fullscreen mode */}

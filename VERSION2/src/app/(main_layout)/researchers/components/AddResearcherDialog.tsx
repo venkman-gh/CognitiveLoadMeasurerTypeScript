@@ -13,7 +13,7 @@ import {
 	DialogTitle,
 } from '@/components/ui/dialog';
 import { Plus } from 'lucide-react';
-import type { ResearcherWithCounts } from '@/lib/database/models';
+import type { Researcher } from '@/lib/database/models';
 import { toast } from 'sonner';
 import {
 	formatFirstName,
@@ -24,14 +24,26 @@ import {
 } from '@/lib/utils/researcher';
 
 interface AddResearcherDialogProps {
-	onResearcherAdded: (newResearcher: ResearcherWithCounts) => void;
+	onResearcherAdded: (newResearcher: Researcher) => void;
+	// Optional controlled mode - if provided, dialog is controlled externally
+	open?: boolean;
+	onOpenChange?: (open: boolean) => void;
+	// Optional - hide the trigger button when used in controlled mode
+	hideTrigger?: boolean;
 }
 
 export default function AddResearcherDialog({
 	onResearcherAdded,
+	open: controlledOpen,
+	onOpenChange: controlledOnOpenChange,
+	hideTrigger = false,
 }: AddResearcherDialogProps) {
-	const [isOpen, setIsOpen] = useState(false);
+	const [internalOpen, setInternalOpen] = useState(false);
 	const [isSubmitting, setIsSubmitting] = useState(false);
+
+	// Use controlled or uncontrolled state
+	const isOpen = controlledOpen !== undefined ? controlledOpen : internalOpen;
+	const setIsOpen = controlledOnOpenChange || setInternalOpen;
 
 	// Form fields
 	const [firstName, setFirstName] = useState('');
@@ -109,14 +121,24 @@ export default function AddResearcherDialog({
 	}
 
 	return (
-		<div>
-			<Button onClick={() => setIsOpen(true)} variant='blue'>
-				<Plus />
-				Add researcher
-			</Button>
+		<>
+			{!hideTrigger && (
+				<Button onClick={() => setIsOpen(true)} variant='blue'>
+					<Plus />
+					Add researcher
+				</Button>
+			)}
 
 			{/* Add researcher dialog */}
-			<Dialog open={isOpen} onOpenChange={setIsOpen}>
+			<Dialog
+				open={isOpen}
+				onOpenChange={open => {
+					setIsOpen(open);
+					if (!open) {
+						setFirstName('');
+						setLastName('');
+					}
+				}}>
 				<DialogContent>
 					<DialogHeader>
 						<DialogTitle>Add New Researcher</DialogTitle>
@@ -178,13 +200,7 @@ export default function AddResearcherDialog({
 
 						<DialogFooter>
 							<DialogClose asChild>
-								<Button
-									onClick={() => {
-										setFirstName('');
-										setLastName('');
-									}}
-									disabled={isSubmitting}
-									variant='ghost'>
+								<Button disabled={isSubmitting} variant='ghost'>
 									Cancel
 								</Button>
 							</DialogClose>
@@ -201,6 +217,6 @@ export default function AddResearcherDialog({
 					</form>
 				</DialogContent>
 			</Dialog>
-		</div>
+		</>
 	);
 }
