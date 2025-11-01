@@ -78,7 +78,8 @@ export default function ConfirmationStep({ formData }: ConfirmationStepProps) {
 							<div className='flex justify-between'>
 								<dt className='text-muted-foreground'>Solution Position:</dt>
 								<dd className='font-medium'>
-									({formData.solutionRow}, {formData.solutionColumn})
+									({(formData.solutionRow ?? 0) + 1},{' '}
+									{(formData.solutionColumn ?? 0) + 1})
 								</dd>
 							</div>
 							<div className='flex justify-between items-center'>
@@ -180,8 +181,9 @@ export default function ConfirmationStep({ formData }: ConfirmationStepProps) {
 						/>
 					</Card>
 					<p className='text-xs text-muted-foreground mt-2'>
-						Preview showing solution shape at position ({formData.solutionRow},{' '}
-						{formData.solutionColumn})
+						Preview showing solution shape at position (
+						{(formData.solutionRow ?? 0) + 1},{' '}
+						{(formData.solutionColumn ?? 0) + 1})
 						{formData.enableAnimation && ' with animation'}
 					</p>
 				</div>
