@@ -168,9 +168,14 @@ export function formatDate(dateString: string, includeTime: boolean = true): str
 /**
  * Animation utilities
  */
-export function getRotationStyle(rotationSpeed: number, clockwise: boolean): string {
+export function getRotationStyle(
+  rotationSpeed: number,
+  clockwise: boolean,
+  useOrbit: boolean = false
+): string {
   const direction = clockwise ? 'normal' : 'reverse';
   const duration = rotationSpeed > 0 ? 360 / rotationSpeed : 0; // Convert to seconds
 
-  return `spin ${duration}s linear infinite ${direction}`;
+  const animationName = useOrbit ? 'orbit' : 'spin';
+  return `${animationName} ${duration}s linear infinite ${direction}`;
 }

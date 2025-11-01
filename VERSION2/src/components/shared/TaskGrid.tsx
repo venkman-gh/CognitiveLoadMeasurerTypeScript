@@ -43,7 +43,11 @@ const GridCell = memo(function GridCell({
 			? `-${(cell.initialRotation / 360) * (360 / rotationSpeed)}s`
 			: undefined;
 
-	const animationStyle = getRotationStyle(rotationSpeed, rotateClockwise);
+	const animationStyle = getRotationStyle(
+		rotationSpeed,
+		rotateClockwise,
+		useOrbit
+	);
 
 	const cellClasses = cn(
 		'flex items-center justify-center transition-all duration-200',
@@ -73,8 +77,10 @@ const GridCell = memo(function GridCell({
 						animationDelay,
 						willChange: animated ? 'transform' : 'auto',
 					}}
-					className='w-full h-full'>
-					<Svg data={cell.shape.data} className='w-full h-full' />
+					className='w-full h-full flex items-center justify-center'>
+					<div className='w-3/4 h-3/4 flex items-center justify-center'>
+						<Svg data={cell.shape.data} className='w-full h-full' />
+					</div>
 				</div>
 			) : (
 				<div
