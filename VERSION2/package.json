@@ -4,7 +4,7 @@
   "author": "Koole Cikkers",
   "main": "electron/main.ts",
   "type": "module",
-  "version": "0.3.0",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev -p 4000",
