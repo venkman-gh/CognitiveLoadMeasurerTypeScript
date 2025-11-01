@@ -201,17 +201,6 @@ class ParticipantTaskRepository {
                     updateAt: row.taskUpdateAt,
                     shapes: []
                 },
-                experiment: {
-                    id: row.experimentId,
-                    title: row.experimentTitle,
-                    description: row.experimentDescription,
-                    debriefingDescription: row.experimentDebriefingDescription,
-                    createdBy: row.experimentCreatedBy,
-                    isCompleted: row.experimentIsCompleted,
-                    randomizeTasks: row.experimentRandomizeTasks,
-                    gridComplexityBaselineSize: row.experimentGridComplexityBaselineSize,
-                    createdAt: row.experimentCreatedAt
-                }
             };
         } catch (error) {
             console.error('Error fetching participant task by ID:', error);

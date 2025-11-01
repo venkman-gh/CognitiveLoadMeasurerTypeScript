@@ -1,4 +1,3 @@
-import { Experiment } from "./experiment";
 import { Participant } from "./participant";
 import { Task } from "./task";
 
@@ -14,7 +13,6 @@ export interface ParticipantTask {
     participantExperimentId: string;
     taskConfigurationId: string;
     task: Task;
-    experiment: Experiment;
     participantTaskRecordedDataId: string;
     createdAt: string;
     updateAt: string;
