@@ -205,7 +205,7 @@ export default function ExperimentActionDialogs({
 					</Button>
 				</TooltipTrigger>
 				<TooltipContent>
-					<p>Preview experiment</p>
+					<p>View experiment details</p>
 				</TooltipContent>
 			</Tooltip>
 
