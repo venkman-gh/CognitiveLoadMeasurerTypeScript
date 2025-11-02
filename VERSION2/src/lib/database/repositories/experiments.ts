@@ -1,6 +1,6 @@
 import { db } from '@/db';
 import { experiments, experimentTasks, researchers, participantExperiments } from '@/db/schema';
-import { eq, count, and } from 'drizzle-orm';
+import { eq, and, countDistinct } from 'drizzle-orm';
 import { Experiment } from '../models/experiment';
 import { randomUUID } from 'crypto';
 
@@ -17,8 +17,8 @@ class ExperimentRepository {
                 randomizeTasks: experiments.randomizeTasks,
                 gridComplexityBaselineSize: experiments.gridComplexityBaselineSize,
                 createdAt: experiments.createdAt,
-                taskCount: count(experimentTasks.id), // Count from junction table
-                participantCount: count(participantExperiments.id),
+                taskCount: countDistinct(experimentTasks.id), // Use countDistinct to avoid Cartesian product
+                participantCount: countDistinct(participantExperiments.id), // Use countDistinct to avoid Cartesian product
                 researcherId: researchers.id,
                 researcherFirstName: researchers.firstName,
                 researcherLastName: researchers.lastName
@@ -67,8 +67,8 @@ class ExperimentRepository {
                 randomizeTasks: experiments.randomizeTasks,
                 gridComplexityBaselineSize: experiments.gridComplexityBaselineSize,
                 createdAt: experiments.createdAt,
-                taskCount: count(experimentTasks.id),
-                participantCount: count(participantExperiments.id)
+                taskCount: countDistinct(experimentTasks.id), // Use countDistinct to avoid Cartesian product
+                participantCount: countDistinct(participantExperiments.id) // Use countDistinct to avoid Cartesian product
             })
                 .from(experiments)
                 .leftJoin(experimentTasks, eq(experiments.id, experimentTasks.experimentId))

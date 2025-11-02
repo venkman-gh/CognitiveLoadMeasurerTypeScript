@@ -39,6 +39,7 @@ import {
 } from '@/components/ui/tooltip';
 import { Badge } from '@/components/ui/badge';
 import TaskGrid from '@/components/shared/TaskGrid';
+import AddTaskDialog from '@/app/(main_layout)/tasks/components/AddTaskDialog';
 
 interface AddExperimentDialogProps {
 	researchers: Researcher[];
@@ -60,6 +61,9 @@ export default function AddExperimentDialog({
 }: AddExperimentDialogProps) {
 	const [internalOpen, setInternalOpen] = useState(false);
 	const [isSubmitting, setIsSubmitting] = useState(false);
+	const [isCreateTaskOpen, setIsCreateTaskOpen] = useState(false);
+	const [availableTasks, setAvailableTasks] = useState<Task[]>(tasks);
+	const [taskSearchTerm, setTaskSearchTerm] = useState('');
 
 	// Use controlled or uncontrolled state
 	const isOpen = controlledOpen !== undefined ? controlledOpen : internalOpen;
@@ -90,6 +94,20 @@ export default function AddExperimentDialog({
 			return [...prev, task];
 		});
 	}
+
+	// Filter tasks based on search term
+	const filteredTasks = availableTasks.filter(
+		task =>
+			task.nr.toLowerCase().includes(taskSearchTerm.toLowerCase()) ||
+			task.description.toLowerCase().includes(taskSearchTerm.toLowerCase())
+	);
+
+	const handleTaskCreated = (newTask: Task) => {
+		// Add the newly created task to available tasks
+		setAvailableTasks(prev => [...prev, newTask]);
+		// Automatically select the newly created task
+		setSelectedTasks(prev => [...prev, newTask]);
+	};
 
 	async function handleAddExperiment() {
 		if (!title.trim()) return toast.error('Please enter a title');
@@ -163,6 +181,7 @@ export default function AddExperimentDialog({
 						setDescription('');
 						setDebriefingDescription('');
 						setSearchTerm('');
+						setTaskSearchTerm('');
 						setCreatedBy('');
 						setRandomizeTasks(false);
 						setSelectedTasks([]);
@@ -287,96 +306,130 @@ export default function AddExperimentDialog({
 									</div>
 								</div>
 
+								{/* Create task button */}
+								<Button
+									variant='outline'
+									className='w-full'
+									onClick={() => setIsCreateTaskOpen(true)}
+									disabled={isSubmitting}>
+									<Plus className='w-4 h-4 mr-2' />
+									Create New Task
+								</Button>
+
+								{/* Task search input */}
+								<div>
+									<Input
+										placeholder='Search tasks...'
+										value={taskSearchTerm}
+										onChange={e => setTaskSearchTerm(e.target.value)}
+										className='w-full'
+									/>
+								</div>
+
 								{/* Tasks selection */}
 								<div className='grid gap-6 grid-cols-3 max-h-[60vh] overflow-y-auto pb-6'>
-									{tasks.map(task => {
-										const selected = selectedTasks.some(t => t.id === task.id);
+									{filteredTasks.length === 0 ? (
+										<div className='col-span-3 text-center text-muted-foreground py-8'>
+											{taskSearchTerm
+												? `No tasks found matching "${taskSearchTerm}"`
+												: 'No tasks available'}
+										</div>
+									) : (
+										filteredTasks.map(task => {
+											const selected = selectedTasks.some(
+												t => t.id === task.id
+											);
 
-										return (
-											<Card
-												key={task.id}
-												role='button'
-												aria-pressed={selected}
-												className={`overflow-hidden cursor-pointer ${
-													selected ? 'bg-gray-200' : ''
-												}`}
-												onClick={() =>
-													!isSubmitting && toggleTaskSelection(task)
-												}>
-												<CardHeader>
-													<div className='flex items-start justify-between'>
-														<div>
-															<CardTitle className='text-lg'>
-																Task #{task.nr}
-															</CardTitle>
-															<CardDescription className='text-sm line-clamp-1'>
-																{task.description}
-															</CardDescription>
-														</div>
-
-														<Tooltip>
-															<TooltipTrigger asChild>
-																<Badge variant='outline'>
-																	{task.complexityScore.toFixed(2)}
-																</Badge>
-															</TooltipTrigger>
-															<TooltipContent>Complexity score</TooltipContent>
-														</Tooltip>
-													</div>
-												</CardHeader>
-
-												<CardContent className='space-y-4 flex-1 overflow-hidden'>
-													{/* Task Preview */}
-													<div className='flex justify-center h-28'>
-														<TaskGrid
-															task={task}
-															mode='preview'
-															showSolution={true}
-															interactive={false}
-															className='w-full h-full'
-														/>
-													</div>
-
-													{/* Task Info */}
-													<div className='grid grid-cols-2 gap-4 text-sm'>
-														<div>
-															<h2 className='text-muted-foreground'>
-																Grid Size
-															</h2>
-															<p className='font-medium'>
-																{task.rows}×{task.columns}
-															</p>
-														</div>
-
-														<div>
-															<h2 className='text-muted-foreground'>
-																Solution
-															</h2>
-															<p className='font-medium'>
-																{task.solutionRow}, {task.solutionColumn}
-															</p>
-														</div>
-
-														<div>
-															<h2 className='text-muted-foreground'>Ranking</h2>
-															<p className='font-medium'>
-																{task.munznerRankingCsv}
-															</p>
-														</div>
-
-														<div>
-															<div className='text-muted-foreground'>
-																Animation
+											return (
+												<Card
+													key={task.id}
+													role='button'
+													aria-pressed={selected}
+													className={`overflow-hidden cursor-pointer ${
+														selected ? 'bg-gray-200' : ''
+													}`}
+													onClick={() =>
+														!isSubmitting && toggleTaskSelection(task)
+													}>
+													<CardHeader>
+														<div className='flex items-start justify-between'>
+															<div>
+																<CardTitle className='text-lg'>
+																	Task #{task.nr}
+																</CardTitle>
+																<CardDescription className='text-sm line-clamp-1'>
+																	{task.description}
+																</CardDescription>
 															</div>
-															<div className='font-medium'>
-																{task.enableAnimation ? 'Yes' : 'No'}
+
+															<Tooltip>
+																<TooltipTrigger asChild>
+																	<Badge variant='outline'>
+																		{task.complexityScore.toFixed(2)}
+																	</Badge>
+																</TooltipTrigger>
+																<TooltipContent>
+																	Complexity score
+																</TooltipContent>
+															</Tooltip>
+														</div>
+													</CardHeader>
+
+													<CardContent className='space-y-4 flex-1 overflow-hidden'>
+														{/* Task Preview */}
+														<div className='flex justify-center h-28'>
+															<TaskGrid
+																task={task}
+																mode='preview'
+																showSolution={true}
+																interactive={false}
+																className='w-full h-full'
+															/>
+														</div>
+
+														{/* Task Info */}
+														<div className='grid grid-cols-2 gap-4 text-sm'>
+															<div>
+																<h2 className='text-muted-foreground'>
+																	Grid Size
+																</h2>
+																<p className='font-medium'>
+																	{task.rows}×{task.columns}
+																</p>
+															</div>
+
+															<div>
+																<h2 className='text-muted-foreground'>
+																	Solution
+																</h2>
+																<p className='font-medium'>
+																	{task.solutionRow}, {task.solutionColumn}
+																</p>
+															</div>
+
+															<div>
+																<h2 className='text-muted-foreground'>
+																	Ranking
+																</h2>
+																<p className='font-medium'>
+																	{task.munznerRankingCsv}
+																</p>
+															</div>
+
+															<div>
+																<div className='text-muted-foreground'>
+																	Animation
+																</div>
+																<div className='font-medium'>
+																	{task.enableAnimation ? 'Yes' : 'No'}
+																</div>
 															</div>
 														</div>
-													</div>
-												</CardContent>
-											</Card>
-										);
-									})}
+													</CardContent>
+												</Card>
+											);
+										})
+									)}
 								</div>
 							</div>
 						</div>
@@ -400,6 +453,14 @@ export default function AddExperimentDialog({
 					</form>
 				</DialogContent>
 			</Dialog>
+
+			{/* Task creation dialog */}
+			<AddTaskDialog
+				onTaskAdded={handleTaskCreated}
+				open={isCreateTaskOpen}
+				onOpenChange={setIsCreateTaskOpen}
+				hideTrigger={true}
+			/>
 		</>
 	);
 }
