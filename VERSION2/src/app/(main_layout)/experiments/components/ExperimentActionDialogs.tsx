@@ -547,12 +547,9 @@ export default function ExperimentActionDialogs({
 													<CardHeader>
 														<div className='flex items-start justify-between'>
 															<div>
-																<CardTitle className='text-lg'>
-																	Task #{task.nr}
-																</CardTitle>
-																<CardDescription className='text-sm line-clamp-1'>
-																	{task.description}
-																</CardDescription>
+                                                                <CardTitle className='text-lg line-clamp-2 min-h-[56px]'>
+                                                                    {task.description}
+                                                                </CardTitle>
 															</div>
 
 															<Tooltip>
