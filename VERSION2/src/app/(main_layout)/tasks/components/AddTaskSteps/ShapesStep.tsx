@@ -430,58 +430,79 @@ export default function ShapesStep({
 									: 'No shapes available'}
 							</p>
 						) : (
-							filteredShapes.map(shape => (
-								<div
-									key={shape.id}
-									className='p-3 border rounded hover:border-yellow-500 hover:bg-yellow-50 transition-colors flex flex-col items-center gap-2 relative group'>
-									{/* Shape preview - clickable to add */}
-									<button
-										onClick={() => handleAddShape(shape)}
-										className='w-full flex flex-col items-center gap-2'>
-										<div className='w-16 h-16 flex items-center justify-center'>
-											<Svg data={shape.data} className='w-full h-full' />
+							filteredShapes.map(shape => {
+								// Check if this shape is already added to the task
+								const isAlreadyAdded = formData.shapes.some(
+									s => s.shapeImageId === shape.id
+								);
+
+								return (
+									<div
+										key={shape.id}
+										className={cn(
+											'p-3 border rounded transition-colors flex flex-col items-center gap-2 relative group',
+											isAlreadyAdded
+												? 'bg-gray-100 border-gray-300 cursor-not-allowed'
+												: 'hover:border-yellow-500 hover:bg-yellow-50'
+										)}>
+										{/* Shape preview - clickable to add */}
+										<button
+											onClick={() => !isAlreadyAdded && handleAddShape(shape)}
+											disabled={isAlreadyAdded}
+											className={cn(
+												'w-full flex flex-col items-center gap-2',
+												isAlreadyAdded && 'cursor-not-allowed opacity-50'
+											)}>
+											<div className='w-16 h-16 flex items-center justify-center'>
+												<Svg data={shape.data} className='w-full h-full' />
+											</div>
+											<p className='text-xs text-center truncate w-full'>
+												{shape.fileName}
+											</p>
+											{isAlreadyAdded && (
+												<span className='text-xs text-gray-500 font-medium'>
+													Already added
+												</span>
+											)}
+										</button>
+
+										{/* Action buttons - shown on hover */}
+										<div className='flex gap-1 mt-1 opacity-0 group-hover:opacity-100 transition-opacity'>
+											<Tooltip>
+												<TooltipTrigger asChild>
+													<Button
+														size='sm'
+														variant='ghost'
+														onClick={e => {
+															e.stopPropagation();
+															handleEditShape(shape);
+														}}
+														className='h-7 w-7 p-0 text-blue-600 hover:text-blue-700 hover:bg-blue-50'>
+														<Pencil className='w-3 h-3' />
+													</Button>
+												</TooltipTrigger>
+												<TooltipContent>Edit shape</TooltipContent>
+											</Tooltip>
+
+											<Tooltip>
+												<TooltipTrigger asChild>
+													<Button
+														size='sm'
+														variant='ghost'
+														onClick={e => {
+															e.stopPropagation();
+															handleDuplicateShape(shape);
+														}}
+														className='h-7 w-7 p-0 text-green-600 hover:text-green-700 hover:bg-green-50'>
+														<Copy className='w-3 h-3' />
+													</Button>
+												</TooltipTrigger>
+												<TooltipContent>Duplicate shape</TooltipContent>
+											</Tooltip>
 										</div>
-										<p className='text-xs text-center truncate w-full'>
-											{shape.fileName}
-										</p>
-									</button>
-
-									{/* Action buttons - shown on hover */}
-									<div className='flex gap-1 mt-1 opacity-0 group-hover:opacity-100 transition-opacity'>
-										<Tooltip>
-											<TooltipTrigger asChild>
-												<Button
-													size='sm'
-													variant='ghost'
-													onClick={e => {
-														e.stopPropagation();
-														handleEditShape(shape);
-													}}
-													className='h-7 w-7 p-0 text-blue-600 hover:text-blue-700 hover:bg-blue-50'>
-													<Pencil className='w-3 h-3' />
-												</Button>
-											</TooltipTrigger>
-											<TooltipContent>Edit shape</TooltipContent>
-										</Tooltip>
-
-										<Tooltip>
-											<TooltipTrigger asChild>
-												<Button
-													size='sm'
-													variant='ghost'
-													onClick={e => {
-														e.stopPropagation();
-														handleDuplicateShape(shape);
-													}}
-													className='h-7 w-7 p-0 text-green-600 hover:text-green-700 hover:bg-green-50'>
-													<Copy className='w-3 h-3' />
-												</Button>
-											</TooltipTrigger>
-											<TooltipContent>Duplicate shape</TooltipContent>
-										</Tooltip>
 									</div>
-								</div>
-							))
+								);
+							})
 						)}
 					</div>
 				</DialogContent>
