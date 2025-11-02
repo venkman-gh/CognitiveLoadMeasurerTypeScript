@@ -182,7 +182,7 @@ export default function ResearcherActionDialogs({
 
 						{/* Last Name */}
 						<div>
-							<h2 className='text-sm font-medium'>First Name*</h2>
+							<h2 className='text-sm font-medium'>Last Name*</h2>
 							<Input
 								value={lastName}
 								onChange={e => setLastName(e.target.value)}
